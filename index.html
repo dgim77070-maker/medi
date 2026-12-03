@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medi · 복약 관리</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#e9e4ff;--bg2:#d8f3ff;--bg3:#ffe3ef;--card:rgba(255,255,255,.72);--tx:#25214a;--sub:#6b6890;--a:#7c5cff;--b:#22b8e8;--ok:#1fb67a;--warn:#f0a020;--bad:#ef4f6b;--bd:rgba(124,92,255,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-pal="sunset"]{--a:#ff6a3d;--b:#ff3d8b;--bg1:#fff0e6;--bg2:#ffe3ef;--bg3:#fff5d6;--bd:rgba(255,106,61,.22)}:root[data-pal="ocean"]{--a:#1d6fff;--b:#14c8c8;--bg1:#e3f0ff;--bg2:#d6fbfb;--bg3:#e8e4ff;--bd:rgba(29,111,255,.2)}:root[data-pal="forest"]{--a:#1fa971;--b:#8fcf2a;--bg1:#e5f8ec;--bg2:#f1fbd8;--bg3:#d9f4f0;--bd:rgba(31,169,113,.22)}:root[data-pal="sakura"]{--a:#e056a8;--b:#a78bfa;--bg1:#ffe8f4;--bg2:#f1e8ff;--bg3:#ffeede;--bd:rgba(224,86,168,.2)}:root[data-pal="mango"]{--a:#f08c00;--b:#ff5e62;--bg1:#fff6d9;--bg2:#ffe2d6;--bg3:#ffeef2;--bd:rgba(240,140,0,.24)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1c1840;--bg2:#10283d;--bg3:#34162c;--card:rgba(34,30,66,.72);--tx:#efeeff;--sub:#a9a6d0;--bd:rgba(160,140,255,.25)}}
+:root[data-theme="dark"]{--bg1:#1c1840;--bg2:#10283d;--bg3:#34162c;--card:rgba(34,30,66,.72);--tx:#efeeff;--sub:#a9a6d0;--bd:rgba(160,140,255,.25)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-size:17px;color:var(--tx);font-family:"Noto Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg1);background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg1)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;align-items:center;gap:18px;padding:12px 28px;background:var(--card);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:4px;text-decoration:none;font-family:"Nanum Pen Script",cursive,sans-serif;font-size:42px;line-height:1;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-4deg)}
+.logo svg{width:34px;height:14px;margin-left:-2px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav a{white-space:nowrap;padding:10px 17px;border-radius:999px;color:var(--sub);text-decoration:none;font-size:16px;font-weight:600}
+nav a.on{color:#fff;background:linear-gradient(90deg,var(--a),var(--b))}
+main{max-width:1240px;margin:0 auto;padding:32px 28px 80px}
+h1{font-size:32px;margin:4px 0 22px}h2{font-size:20px;margin:0 0 12px}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:24px;padding:28px;margin-bottom:22px;box-shadow:0 6px 24px rgba(124,92,255,.08)}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.hero{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;border:0}
+.ring{width:160px;height:160px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring b{width:124px;height:124px;border-radius:50%;background:var(--bg1);display:grid;place-items:center;font-size:34px;color:var(--tx)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+input,select,button{font:inherit;color:var(--tx)}
+input,select{padding:14px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--card);min-width:0}
+.btn{padding:14px 24px;border:0;border-radius:12px;color:#fff;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--b))}
+.btn.s{padding:6px 10px;font-size:13px;background:var(--bad)}.btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+form{display:grid;gap:18px;grid-template-columns:1fr 1fr}.fl{display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:15px}.fl input{width:100%;font-weight:400}.wide{grid-column:1/-1}.btn.wide{width:100%;font-size:19px;padding:17px}@media(max-width:640px){form{grid-template-columns:1fr}}.sw{width:130px;height:84px;border-radius:20px;border:3px solid transparent;color:#fff;font-weight:800;font-size:16px;cursor:pointer}.sw.on{border-color:var(--tx);box-shadow:0 0 0 3px var(--card)}
+.chk{display:flex;align-items:center;gap:14px;padding:18px;border-radius:14px;border:1px solid var(--bd);margin-bottom:8px;cursor:pointer;background:var(--card)}
+.chk.done{opacity:.55;text-decoration:line-through}
+.chk i{width:24px;height:24px;border-radius:50%;border:2px solid var(--a);display:grid;place-items:center;font-style:normal;color:#fff;flex:none}
+.chk.done i{background:var(--ok);border-color:var(--ok)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff}
+.sub{color:var(--sub);font-size:13px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:160px}.bars div{flex:1;text-align:center;font-size:13px;color:var(--sub)}.bars span{display:block;border-radius:6px 6px 0 0;background:linear-gradient(var(--b),var(--a));min-height:3px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal div{min-height:108px;border-radius:12px;padding:6px;font-size:12px;line-height:1.35;border:1px solid var(--bd);overflow:hidden;cursor:pointer;text-align:left}.cal div b{display:block;font-size:12px}.cal div.sel{outline:2px solid var(--a)}
+details{border-top:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;font-weight:700}
+.al{padding:12px;border-radius:12px;margin:8px 0;border-left:5px solid}.al.danger{border-color:var(--bad);background:rgba(239,79,107,.12)}.al.warn{border-color:var(--warn);background:rgba(240,160,32,.14)}.al.info{border-color:var(--b);background:rgba(34,184,232,.12)}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;margin:3px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-size:14px}.chip button{border:0;background:none;cursor:pointer;color:var(--bad)}
+.opt{padding:28px 22px;border-radius:18px;border:1px solid var(--bd);background:var(--card);font-size:19px;font-weight:600;cursor:pointer;text-align:left;transition:.15s}.opt:hover{border-color:var(--a);transform:translateY(-2px)}.ico{flex:none;vertical-align:middle}.tile{text-decoration:none;color:var(--tx)}.lv0{background:linear-gradient(120deg,#1fb67a,#22b8e8)}.lv1{background:linear-gradient(120deg,#f0a020,#ef7a4f)}.lv2{background:linear-gradient(120deg,#ef4f6b,#b8245a)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(620px 420px at 8% 0%,color-mix(in srgb,var(--a) 30%,transparent),transparent 70%),radial-gradient(720px 520px at 100% 18%,color-mix(in srgb,var(--b) 28%,transparent),transparent 70%),radial-gradient(620px 520px at 50% 115%,color-mix(in srgb,var(--a) 20%,transparent),transparent 70%)}
+header{margin:12px 20px 0;border-radius:22px;border:1px solid var(--bd);box-shadow:0 10px 30px rgba(60,40,140,.12)}
+nav a{transition:.2s}nav a:not(.on):hover{background:var(--bd);color:var(--tx)}
+main>*{animation:up .45s both}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{letter-spacing:-.025em;font-weight:800}h2{font-weight:700}
+.card{border-color:color-mix(in srgb,var(--tx) 9%,transparent);box-shadow:0 12px 40px rgba(80,60,160,.10),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .22s,box-shadow .22s}
+a.card:hover,.chk:hover{transform:translateY(-4px);box-shadow:0 18px 50px rgba(80,60,160,.18)}
+.tile{position:relative;overflow:hidden;padding-bottom:52px}.tile h2{font-size:23px}.tile::after{content:"→";position:absolute;right:24px;bottom:18px;font-size:24px;color:var(--a);transition:.2s}.tile:hover::after{transform:translateX(8px)}
+.hero{position:relative;overflow:hidden;box-shadow:0 22px 56px color-mix(in srgb,var(--a) 42%,transparent)}.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.16)}.hero>*{position:relative;z-index:1}
+.btn{box-shadow:0 8px 22px color-mix(in srgb,var(--a) 35%,transparent);transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}.btn.g,.btn.s{box-shadow:none}
+input:focus,select:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 22%,transparent)}
+.tag{font-weight:600;padding:3px 11px}
+.qo{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:18px 20px;margin-bottom:12px;border-radius:16px;border:1.5px solid var(--bd);background:var(--card);font-size:17px;line-height:1.5;cursor:pointer;transition:.18s}.qo:hover:not(:disabled){border-color:var(--a);transform:translateX(5px)}.qo:disabled{cursor:default}.qo b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-size:15px}.qo.ok{border-color:var(--ok);background:rgba(31,182,122,.18)}.qo.no{border-color:var(--bad);background:rgba(239,79,107,.16)}.qo.dim{opacity:.55}.pg{height:9px;border-radius:99px;background:var(--bd);overflow:hidden;margin-bottom:20px}.pg i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));transition:.35s}
+@media print{header,footer,.noprint,body::after{display:none!important}body{background:#fff!important}main{padding:0;max-width:none}.card{box-shadow:none!important;backdrop-filter:none!important;border:1px solid #ccc}}
+footer{text-align:center;font-size:12px;color:var(--sub);padding:0 16px 24px}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#home" aria-label="Medi 홈">Medi<svg viewBox="0 0 34 14" fill="none" stroke="#7c5cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9h8l3-7 4 11 3-6 2 2h12"/></svg></a>
+<nav id="nav"></nav><button class="btn g" style="padding:8px 14px" onclick="cyc()" aria-label="테마 변경">🎨</button>
+</header>
+<main id="app"></main>
+<footer>※ 본 서비스는 학습용이며 의학적 진단·처방을 대체하지 않습니다. 정확한 정보는 의사·약사와 상담하세요.</footer>
+<script>
+// 약물 DB: 이름|상호작용태그|분류|작용기전|주요 치료효과|임상적 사용|주요 부작용
+const D=`아세트아미노펜(타이레놀)|apap|해열진통제|중추 COX 억제로 체온조절·통증 역치 조절|해열, 경증~중등도 통증 완화|감기 발열, 두통, 근육통. 1일 최대 4g 이내|과량 시 간독성, 드물게 발진
+이부프로펜(애드빌)|nsaid bleed|소염진통제(NSAID)|COX-1/2 억제로 프로스타글란딘 합성 감소|해열, 진통, 소염|생리통, 관절염, 치통|위장장애·위궤양, 신기능 저하, 혈압 상승
+나프록센(낙센)|nsaid bleed|소염진통제(NSAID)|COX-1/2 억제(작용시간 길다)|진통, 소염|관절염, 통풍, 생리통|위장관 출혈, 부종, 어지러움
+아스피린(바이엘)|asa bleed|항혈소판제/NSAID|COX-1 비가역 억제로 혈소판 응집 억제|혈전 예방, 해열진통|심근경색·뇌졸중 2차 예방|위장관 출혈, 천식 악화, 라이증후군(소아 금기)
+와파린(쿠마딘)|warf|항응고제|비타민K 의존 응고인자(II,VII,IX,X) 합성 억제|혈전 형성 억제|심방세동, 심부정맥혈전증, 기계판막. INR 모니터링|출혈, 피부괴사. 음식(비타민K)·약물 영향 큼
+리바록사반(자렐토)|bleed|항응고제(DOAC)|Xa 인자 직접 억제|혈전 예방·치료|비판막성 심방세동, DVT/PE|출혈, 빈혈, 신기능 따라 용량 조절
+클로피도그렐(플라빅스)|bleed|항혈소판제|P2Y12 수용체 차단으로 혈소판 응집 억제|혈전 예방|스텐트 삽입 후, 심근경색·뇌경색 재발 방지|출혈, 멍, 소화불량
+암로디핀(노바스크)|ccb|칼슘채널차단제|혈관평활근 L형 Ca채널 차단 → 혈관 확장|혈압 강하, 협심증 완화|고혈압, 협심증|발목 부종, 두통, 안면홍조
+로사르탄(코자)|raas|ARB(안지오텐신 수용체 차단제)|AT1 수용체 차단으로 혈관수축·알도스테론 억제|혈압 강하, 신장 보호|고혈압, 당뇨병성 신증, 심부전|고칼륨혈증, 어지러움, 임신 금기
+발사르탄(디오반)|raas|ARB|AT1 수용체 차단|혈압 강하|고혈압, 심부전|어지러움, 고칼륨혈증, 임신 금기
+에날라프릴(레닌텍)|raas|ACE 억제제|ACE 억제로 안지오텐신II 생성 감소|혈압 강하, 심장 보호|고혈압, 심부전|마른기침, 혈관부종, 고칼륨혈증
+히드로클로로티아지드|diur|티아지드 이뇨제|신장 원위세뇨관 Na-Cl 재흡수 억제|이뇨, 혈압 강하|고혈압, 부종|저칼륨·저나트륨혈증, 요산 상승
+푸로세미드(라식스)|diur|루프 이뇨제|헨레고리 Na-K-2Cl 수송체 억제|강력한 이뇨|심부전, 신부전 부종|탈수, 저칼륨혈증, 이명
+아토르바스타틴(리피토)|statin|스타틴|HMG-CoA 환원효소 억제로 간 콜레스테롤 합성 감소|LDL 감소, 심혈관 사건 예방|고지혈증, 심혈관질환 예방|근육통·근병증, 간수치 상승
+로수바스타틴(크레스토)|statin|스타틴|HMG-CoA 환원효소 억제|LDL 강하(효력 강함)|고지혈증|근육통, 단백뇨, 간수치 상승
+메트포르민(글루코파지)|metf|비구아니드계 당뇨약|간 포도당 생성 억제, 인슐린 감수성 개선|혈당 강하, 체중 중립|제2형 당뇨병 1차 약제|설사·구역, 비타민B12 결핍, 젖산산증(드묾)
+글리메피리드(아마릴)|su|설포닐우레아|췌장 베타세포 인슐린 분비 촉진|혈당 강하|제2형 당뇨병|저혈당, 체중 증가
+시타글립틴(자누비아)|dpp4|DPP-4 억제제|인크레틴 분해 억제로 인슐린 분비↑·글루카곤↓|식후 혈당 강하|제2형 당뇨병(저혈당 위험 낮음)|두통, 상기도감염, 드물게 췌장염
+레보티록신(씬지로이드)|thy|갑상선호르몬|T4 보충으로 대사 조절|갑상선 기능 정상화|갑상선기능저하증. 공복 복용|과량 시 두근거림, 체중감소, 골소실
+오메프라졸(로섹)|ppi|양성자펌프억제제|위벽세포 H+/K+ ATPase 억제|위산 분비 강력 억제|역류성식도염, 위궤양, 헬리코박터 제균|두통, 장기 복용 시 마그네슘·B12 감소, 골절 위험
+에소메프라졸(넥시움)|ppi|양성자펌프억제제|H+/K+ ATPase 억제|위산 억제|역류성식도염, 위궤양|두통, 설사, 복통
+파모티딘(가스터)|h2|H2 수용체 차단제|위벽세포 H2 수용체 차단|위산 분비 감소|위염, 위궤양, 속쓰림|변비·설사, 두통, 고령자 혼돈
+아목시실린(아모시린)|abx|페니실린계 항생제|세균 세포벽 합성 억제|세균 감염 치료|중이염, 인후염, 폐렴, 제균요법|설사, 발진, 페니실린 알레르기 주의
+클래리트로마이신(클래리시드)|macro|마크로라이드 항생제|50S 리보솜 결합, 단백질 합성 억제|비정형·호흡기 감염 치료|폐렴, 부비동염, 헬리코박터 제균|구역, 미각 이상, QT 연장, CYP3A4 강력 억제
+시프로플록사신(시프로신)|quin|퀴놀론 항생제|DNA 자이레이스 억제|광범위 항균|요로감염, 장감염|건염·건파열, 광과민성, 경련, QT 연장
+세티리진(지르텍)|ah|항히스타민제|H1 수용체 차단|알레르기 증상 완화|비염, 두드러기, 가려움|졸음, 입마름
+몬테루카스트(싱귤레어)|lt|류코트리엔 길항제|CysLT1 수용체 차단|기관지 수축·염증 완화|천식, 알레르기 비염|두통, 드물게 수면·정서 변화
+살부타몰(벤토린)|saba|속효성 기관지확장제|β2 수용체 작용으로 기관지평활근 이완|빠른 호흡 곤란 완화|천식·COPD 응급 증상 완화|손떨림, 두근거림, 저칼륨혈증
+프레드니솔론(소론도)|ster|스테로이드|글루코코르티코이드 수용체 작용, 염증·면역 억제|강력한 항염·면역억제|알레르기, 자가면역질환, 천식 악화|혈당·혈압 상승, 골다공증, 감염 위험, 위궤양
+설트랄린(졸로푸트)|ssri bleed|SSRI 항우울제|세로토닌 재흡수 억제|우울·불안 증상 개선|우울증, 공황장애, 강박장애(효과 2~4주 후)|구역, 성기능 저하, 불면, 세로토닌증후군
+에스시탈로프람(렉사프로)|ssri bleed|SSRI 항우울제|세로토닌 재흡수 억제|우울·불안 개선|우울증, 범불안장애|구역, 두통, QT 연장
+알프라졸람(자낙스)|cns|벤조디아제핀|GABA-A 수용체 작용 증강|항불안, 진정|불안·공황장애 단기 사용(의존성 주의)|졸음, 기억력 저하, 의존·금단
+졸피뎀(스틸녹스)|cns|수면유도제|GABA-A(ω1) 선택적 작용|빠른 수면 유도|단기 불면증|복합수면행동(몽유), 졸림, 의존
+트라마돌(트라마돌)|opi ssri cns|오피오이드 진통제|μ수용체 작용 + 세로토닌·노르에피네프린 재흡수 억제|중등도~중증 통증 완화|급·만성 통증|어지러움, 구역, 변비, 경련, 세로토닌증후군
+가바펜틴(뉴론틴)|cns|항경련·신경병증 통증약|α2δ 칼슘채널 결합으로 흥분성 신경전달 억제|신경병증 통증, 발작 억제|대상포진 후 신경통, 부분발작|졸음, 어지러움, 부종
+리도카인(리도카인 주사·젤로카인)|lido|국소마취제/항부정맥제|전압의존성 Na 채널 차단으로 신경 전도·심근 흥분 억제|국소 마취, 심실성 부정맥 억제|시술·봉합 마취, 심실빈맥 응급|어지러움, 이명, 과량 시 경련·부정맥
+에피네프린(보스민·에피펜)|epi|카테콜아민/승압제|α·β 수용체 작용: 혈관수축, 기관지 확장, 심박 증가|혈압 상승, 알레르기 쇼크 해소|아나필락시스 1차 치료, 심정지 소생, 국소마취 첨가|두근거림, 떨림, 고혈압, 부정맥
+펜타닐(듀로제식 패치·펜타닐 주사)|opi cns|강력 오피오이드(마약류)|μ 오피오이드 수용체 완전 작용(모르핀의 약 100배)|매우 강한 진통|암성통증, 수술 중 마취 보조|호흡억제, 변비, 구역, 의존성, 과량 사망 위험
+모르핀(MS콘틴)|opi cns|오피오이드 진통제(마약류)|μ 수용체 작용으로 통증 신호 억제|중증 통증 완화|암성통증, 심근경색 통증|호흡억제, 변비, 구역, 의존
+케토롤락(케토라)|nsaid bleed|강력 NSAID(주사)|COX 억제|단기 중등도~중증 통증 완화|수술 후 통증, 신산통(최대 5일)|위장관 출혈, 신독성
+디클로페낙(볼타렌)|nsaid bleed|소염진통제(NSAID)|COX 억제|소염, 진통|관절염, 근골격계 통증|위장장애, 심혈관 위험
+셀레콕시브(쎄레브렉스)|nsaid|COX-2 선택 억제제|COX-2 선택적 억제|소염진통(위장 부담 적음)|골관절염, 류마티스관절염|심혈관 위험, 부종, 신기능 저하
+록소프로펜(록소닌)|nsaid bleed|소염진통제(NSAID)|COX 억제(프로드러그)|소염, 진통, 해열|통증, 발열|위장장애, 발진
+아지트로마이신(지스로맥스)|macro|마크로라이드 항생제|50S 리보솜 결합, 단백질 합성 억제|비정형·호흡기 감염 치료|폐렴, 클라미디아, 3~5일 요법|설사, 구역, QT 연장
+로페라미드(로페린)|x|지사제|장 μ 수용체로 연동운동 억제|설사 완화|급성 비감염성 설사|변비, 복부팽만. 혈변·고열 시 금지
+비사코딜(둘코락스)|x|자극성 하제|장 점막 자극으로 연동 촉진|배변 유도|변비, 대장내시경 전처치|복통, 설사
+니트로글리세린(니트로글리세린 설하정)|nitr|질산염 혈관확장제|NO 방출로 정맥·관상동맥 확장|협심증 통증 신속 완화|협심증 발작(설하), 심부전|두통, 저혈압, 실데나필 병용 금기
+하이드로코르티손(락티케어-HC 연고)|x|국소 스테로이드|국소 염증·면역 반응 억제|가려움·염증 완화|습진, 접촉피부염, 벌레물림|장기 사용 시 피부 위축
+오셀타미비르(타미플루)|x|항바이러스제|신경아미니다제 억제로 바이러스 방출 차단|독감 증상 기간 단축|증상 48시간 내 복용|구역, 구토, 드물게 정신신경 증상
+인슐린글라진(란투스)|ins|지속형 인슐린|인슐린 수용체 활성화로 포도당 흡수 증가|24시간 기저 혈당 조절|1·2형 당뇨병(주사)|저혈당, 체중 증가, 주사부위 반응
+디곡신(라녹신)|dig|강심배당체|Na-K ATPase 억제로 심근 수축↑·방실결절 전도↓|심박 조절, 심부전 증상 개선|심방세동 심박 조절|치료역 좁음: 구역, 시야 이상, 부정맥
+푸시드산(후시딘 연고)|x|항생제 연고|세균 단백질 합성 억제|피부 세균 감염 억제, 상처 감염 예방|얕은 상처, 농가진|접촉피부염, 장기 사용 시 내성
+무피로신(박트로반 연고)|x|항생제 연고|이소류실 tRNA 합성효소 억제|포도알균 피부감염 치료|농가진, 감염된 상처|국소 자극, 내성
+포비돈요오드(베타딘)|x|소독제|요오드 유리로 광범위 살균|상처·시술 부위 소독|찰과상, 수술 전 피부 소독|피부 자극, 요오드 알레르기·갑상선질환 주의
+센텔라정량추출물(마데카솔 연고)|x|상처 재생 연고|섬유아세포·콜라겐 합성 촉진|상처 회복 촉진, 흉터 완화|가벼운 상처, 화상 후 회복기|가려움, 발진(드묾)
+덱스판테놀(비판텐 연고)|x|보습·상처 치유 연고|판토텐산 전환으로 피부 재생·수분 유지|건조·갈라짐·가벼운 손상 회복|건조 피부, 기저귀 발진, 화상 회복기|드물게 접촉피부염
+은설파디아진(실바딘 크림)|x|화상 항균 크림|은 이온이 세균 세포벽·DNA 손상|화상 상처 감염 예방|2도 이상 화상(의료진 지시)|따가움, 설파 알레르기 주의
+케토프로펜(케토톱 패치)|x|소염진통 패치|피부 흡수 후 국소 COX 억제|근육·관절 통증 완화|염좌, 근육통, 관절통|접촉피부염, 광과민성(햇빛 주의)
+클로트리마졸(카네스텐 크림)|x|항진균 크림|곰팡이 세포막 에르고스테롤 합성 억제|곰팡이 피부감염 치료|무좀, 완선, 칸디다증|자극감, 발진
+테르비나핀(라미실 크림)|x|항진균 크림|스쿠알렌 에폭시다제 억제|피부사상균 사멸|무좀, 완선, 체부백선|가려움, 홍반
+아시클로버(조비락스 연고)|x|항바이러스 연고|바이러스 DNA 중합효소 억제|헤르페스 병변 치유 단축|입술 포진, 생식기 포진|국소 자극
+인공눈물(히아루론산 점안액)|x|점안 윤활제|눈물막 보충으로 각막 보호·윤활|눈 건조·이물감 완화|안구건조증, 렌즈 착용 불편|일시적 시야 흐림
+옥시메타졸린(오트리빈 비강 스프레이)|x|비충혈 제거제|비강 혈관 α 수용체 수축|코막힘 신속 완화|감기·비염 코막힘(3~5일 이내)|장기 사용 시 반동성 비염, 건조감
+아다팔렌(디페린 젤)|x|여드름 레티노이드 젤|레티노이드 수용체로 각질 정상화|면포·염증성 여드름 개선|여드름(저녁 도포)|건조, 자극, 햇빛 민감`.split('\n').map(l=>{const[n,t,c,m,e,u,s]=l.split('|');return{n,t:t.split(' '),c,m,e,u,s}});
+const D3=`비소프롤롤(콩코르)|bb|베타차단제|β1 수용체 선택 차단|심박수·혈압 감소|고혈압, 협심증, 심부전|서맥, 피로, 손발 차가움|1일 1회 2.5~10mg 아침|전
+프로프라놀롤(인데랄)|bb|비선택 베타차단제|β1·β2 수용체 차단|혈압·맥박 감소, 떨림 완화|고혈압, 부정맥, 편두통 예방|서맥, 기관지 수축(천식 주의), 피로|1회 10~40mg 1일 2~3회|전
+아미오다론(코다론)|amio|항부정맥제|칼륨채널 차단으로 활동전위 연장|부정맥 억제|심방세동, 심실빈맥|갑상선·폐·간 독성, 광과민|처방 용법 엄수(유지 100~200mg/일)|전
+스피로노락톤(알닥톤)|diur k|칼륨보존 이뇨제|알도스테론 수용체 차단|이뇨, 부종·혈압 조절|심부전, 간경변 부종|고칼륨혈증, 여성형 유방|1일 25~100mg|전
+심바스타틴(조코)|statin|스타틴|HMG-CoA 환원효소 억제|LDL 감소|고지혈증|근육통, 간수치 상승|1일 1회 저녁 10~40mg|전
+아픽사반(엘리퀴스)|bleed|항응고제(DOAC)|Xa 인자 억제|혈전 예방·치료|심방세동, 정맥혈전|출혈, 빈혈|1회 2.5~5mg 1일 2회|전
+돔페리돈(모티리움)|x|위장운동촉진제|도파민 D2 수용체 차단|구역·더부룩함 완화|소화불량, 구역|구강건조, 드물게 QT 연장|1회 10mg 1일 3회 식전|전
+메토클로프라미드(맥페란)|x|진토제|D2 수용체 차단|구역·구토 완화|구토, 위배출 지연|졸림, 불안, 추체외로 증상|1회 5~10mg 1일 3회 식전|전
+알마겔(알루미늄·마그네슘 제산제)|chel|제산제|위산 중화|속쓰림 신속 완화|위염, 속쓰림|변비 또는 설사|1회 1포 1일 3~4회 식간|일
+산화마그네슘(마그밀)|chel|제산·하제|위산 중화, 장내 수분 증가|속쓰림·변비 완화|변비, 제산|설사, 신부전 시 고마그네슘혈증|1회 250~500mg 1일 2~3회|일
+아세틸시스테인(플루이머실)|x|거담제|점액의 이황화 결합 분해|가래 묽게 배출|기관지염 가래|구역, 속쓰림|1회 200mg 1일 3회|일
+덱스트로메토르판(감기약 성분)|ser|진해제|기침 중추 억제|마른기침 완화|감기 기침|졸림, 어지러움|1회 15~30mg 1일 3~4회|일
+부데소니드(풀미코트)|x|흡입 스테로이드|기도 염증 억제|천식 예방·조절|천식 유지치료|구강 칸디다, 쉰 목소리|제품별 1일 1~2회 흡입 후 입 헹구기|전
+엠파글리플로진(자디앙)|sglt|SGLT2 억제제|신장 포도당 재흡수 억제|혈당 강하, 심장·신장 보호|제2형 당뇨, 심부전, 만성신장병|생식기 감염, 탈수, 케톤산증|1일 1회 10mg|전
+피오글리타존(액토스)|x|티아졸리딘디온|PPARγ 작용으로 인슐린 감수성 개선|혈당 강하|제2형 당뇨|부종, 체중 증가, 심부전 악화|1일 1회 15~30mg|전
+인슐린아스파트(노보래피드)|ins|속효성 인슐린|인슐린 수용체 활성화|식후 혈당 조절|당뇨병|저혈당, 주사부위 반응|식사 직전 개인별 용량|전
+알렌드로네이트(포사맥스)|x|비스포스포네이트|파골세포 억제|골밀도 증가|골다공증|식도염, 턱뼈 괴사(드묾)|주 1회 70mg 아침 공복 물 한 컵|전
+플루옥세틴(프로작)|ssri bleed|SSRI|세로토닌 재흡수 억제|우울·강박 증상 개선|우울증, 강박장애|구역, 불면, 성기능 저하|1일 1회 20mg 아침|전
+미르타자핀(레메론)|x|항우울제|α2·5-HT2/3 수용체 차단|우울·불면·식욕 개선|우울증|졸림, 체중 증가|취침 전 15~45mg|전
+쿠에티아핀(쎄로켈)|cns|비정형 항정신병약|D2·5-HT2 수용체 차단|정신증 증상 조절|조현병, 양극성장애|졸림, 체중·대사 이상|처방 용량 분복|전
+발프로산(데파킨)|x|항경련·기분안정제|Na채널 차단·GABA 증가|발작 억제, 기분 안정|간질, 양극성장애|체중 증가, 간독성, 임신 금기|처방 용량 분복|전
+레비티라세탐(케프라)|x|항경련제|SV2A 결합|발작 억제|부분·전신 발작|졸림, 과민|1일 2회 처방 용량|전
+아미트립틸린(에트라빌)|tca cns|삼환계 항우울제|NE·5-HT 재흡수 억제|우울, 신경병증 통증 완화|우울증, 만성통증, 편두통 예방|입마름, 변비, 졸림, 부정맥|취침 전 10~75mg|전
+수마트립탄(이미그란)|x|트립탄|5-HT1B/1D 작용으로 혈관 수축|편두통 급성기 완화|편두통 발작|가슴 답답함, 어지러움|발작 시 50~100mg, 하루 최대 200mg|전
+디아제팜(바리움)|cns|벤조디아제핀|GABA-A 작용 증강|항불안·근이완·항경련|불안, 근경련, 알코올 금단|졸림, 의존|1회 2~10mg 1일 2~4회|전
+세팔렉신(케플렉스)|abx|1세대 세팔로스포린|세균 세포벽 합성 억제|피부·호흡기 감염 치료|연조직 감염, 인후염, 요로감염|설사, 발진, 알레르기|1회 250~500mg 1일 4회|전
+세프트리악손(로세핀)|abx|3세대 세팔로스포린(주사)|세포벽 합성 억제|중증 세균 감염 치료|폐렴, 수막염, 요로감염|설사, 발진, 알레르기|1일 1~2g 정맥·근육주사(의료진)|전
+독시사이클린(바이브라마이신)|x|테트라사이클린계 항생제|30S 리보솜 결합|광범위 항균|여드름, 호흡기·성매개 감염|광과민, 식도 자극|1회 100mg 1일 2회 물 충분히|전
+메트로니다졸(후라시닐)|metro|항원충·혐기성 항생제|DNA 손상|혐기성균·원충 감염 치료|질염, 아메바증, 복강 감염|금속맛, 구역, 음주 시 심한 반응|1회 250~500mg 1일 3회|전
+플루코나졸(디푸루칸)|azole|항진균제|진균 CYP51 억제|칸디다 등 진균 감염 치료|질칸디다, 구강 칸디다|간수치 상승, 구역|질환별 단회 150mg 등|전
+프레가발린(리리카)|cns|신경병증 통증약|α2δ 결합으로 흥분 전달 억제|신경병증 통증 완화|당뇨 신경병증, 섬유근육통|어지러움, 졸림, 부종|75mg 1일 2회로 시작|전
+날록손(날록손 주사)|x|오피오이드 길항제|μ 수용체 경쟁적 차단|오피오이드 과량 해독|호흡억제 응급|급성 금단, 작용시간 짧아 재투여 필요|의료진 투여 0.4~2mg|전
+아트로핀(아트로핀 주사)|x|항콜린제|무스카린 수용체 차단|서맥 개선, 분비 감소|서맥, 유기인 중독|입마름, 빈맥, 시야 흐림|의료진 투여|전
+헤파린(헤파린 주사)|bleed|주사 항응고제|항트롬빈 활성화|혈전 예방·치료|정맥혈전, 수술 후 예방, 투석|출혈, 혈소판감소|의료진 투여(체중·검사 기준)|전
+덱사메타손(덱사메타손)|ster|스테로이드|글루코코르티코이드 수용체 작용|강력한 항염·면역억제|뇌부종, 알레르기, 구토 예방|혈당·혈압 상승, 불면|질환별 0.5~9mg/일|전
+클로르페니라민(감기약 성분)|ah|1세대 항히스타민제|H1 수용체 차단|콧물·재채기 완화|감기, 알레르기 비염|졸음, 입마름|1회 4mg 1일 3~4회|일
+철분제(황산제일철)|chel|철분제|헤모글로빈 합성 원료 보충|빈혈 개선|철결핍성 빈혈|변비, 검은 변, 구역|1일 1~3회 공복 또는 식후|일
+칼슘제(탄산칼슘)|chel|칼슘 보충제|칼슘 보충|골 건강 유지, 제산|칼슘 부족, 골다공증 보조|변비, 복부팽만|1일 500~1,000mg 분복|일`.split('\n').map(l=>{const[n,t,c,m,e,u,s,r,g]=l.split('|');return{n,t:t.split(' '),c,m,e,u,s,r,p:g==='일'?'일반의약품 · 약국에서 처방전 없이 구입 가능 · 가격은 약국·규격별로 다름 · 대략적 참고치':'전문의약품 · 처방전 필요 · 보험 적용 시 약값 본인부담은 보통 수천 원 이내(처방 일수·병원급에 따라 다름) · 대략적 참고치'}});D.push(...D3);
+const D4=`니페디핀(아달라트)|ccb|칼슘채널차단제|L형 칼슘채널 차단|혈압 강하, 협심증 완화|고혈압, 협심증|두통, 안면홍조, 부종|서방정 1일 1회 30~60mg|전
+칸데사르탄(아타칸)|raas|ARB|AT1 수용체 차단|혈압 강하, 심부전 개선|고혈압, 심부전|어지러움, 고칼륨혈증, 임신 금기|1일 1회 8~32mg|전
+텔미사르탄(미카르디스)|raas|ARB|AT1 수용체 차단|혈압 강하|고혈압, 심혈관 위험 감소|어지러움, 고칼륨혈증, 임신 금기|1일 1회 40~80mg|전
+라미프릴(트리테이스)|raas|ACE 억제제|ACE 억제|혈압 강하, 심장 보호|고혈압, 심부전, 심근경색 후|마른기침, 혈관부종, 고칼륨혈증|1일 1회 2.5~10mg|전
+이소소르비드모노나이트레이트(이소켓)|nitr|질산염|NO 방출로 혈관 확장|협심증 예방|만성 협심증|두통, 저혈압|제품별 1일 1~2회(실데나필 병용 금기)|전
+티카그렐러(브릴린타)|bleed|항혈소판제|P2Y12 수용체 가역적 차단|혈전 예방|급성관동맥증후군, 스텐트|출혈, 호흡곤란|1회 90mg 1일 2회|전
+에제티미브(에제트롤)|x|콜레스테롤 흡수 억제제|소장 NPC1L1 억제|LDL 추가 감소|스타틴 보조 요법|설사, 복통|1일 1회 10mg|전
+피타바스타틴(리바로)|statin|스타틴|HMG-CoA 환원효소 억제|LDL 감소|고지혈증|근육통, 간수치 상승|1일 1회 1~4mg|전
+페노피브레이트(리피딜)|x|피브레이트|PPARα 작용|중성지방 감소|고중성지방혈증|소화불량, 근육통, 담석|1일 1회 식사와 함께 제품 용량|전
+라베프라졸(파리에트)|ppi|양성자펌프억제제|H+/K+ ATPase 억제|위산 억제|역류성식도염, 위궤양|두통, 설사|1일 1회 10~20mg 식전|전
+판토프라졸(판토록)|ppi|양성자펌프억제제|H+/K+ ATPase 억제|위산 억제|역류성식도염, 위궤양|두통, 설사, 복통|1일 1회 40mg 식전|전
+레바미피드(무코스타)|x|위점막보호제|프로스타글란딘 증가로 점막 보호|위염 치료|급성·만성 위염|발진, 변비|1회 100mg 1일 3회|전
+모사프리드(가스모틴)|x|위장운동촉진제|세로토닌 5-HT4 작용|소화불량 완화|기능성 소화불량|설사, 복통|1회 5mg 1일 3회 식전|전
+메베베린(듀스파탈린)|x|진경제|장평활근 이완|복통·경련 완화|과민성장증후군|입마름, 어지러움|1회 135mg 1일 3회 식전|전
+부틸스코폴라민(부스코판)|x|항경련제|무스카린 수용체 차단|복부 경련 완화|위장관·담도 경련|입마름, 빈맥, 시야 흐림|1회 10~20mg 1일 3~5회|일
+디오스멕타이트(스멕타)|x|지사제|장 점막 보호·독소 흡착|설사 완화|급성 설사|변비|1회 1포 1일 3회|일
+우르소데옥시콜산(우루사)|x|담즙산제|담즙 분비 촉진·간세포 보호|간 기능 보조, 담석 용해|간질환, 담즙정체|설사, 소화불량|1일 300~600mg 분복|일
+락툴로오스(듀파락)|x|삼투성 하제|장내 삼투·연동 증가|배변 촉진|변비, 간성뇌증|복부팽만, 가스|1일 15~30mL|전
+레보세티리진(씨잘)|ah|항히스타민제|H1 수용체 차단|알레르기 증상 완화|비염, 두드러기|졸림, 입마름|1일 1회 5mg|전
+펙소페나딘(알레그라)|ah|2세대 항히스타민제|H1 수용체 차단(졸림 적음)|알레르기 증상 완화|알레르기 비염, 두드러기|두통, 구역|1일 1회 120~180mg|전
+로라타딘(클라리틴)|ah|2세대 항히스타민제|H1 수용체 차단|비염·두드러기 완화|알레르기 비염|졸림(적음), 두통|1일 1회 10mg|일
+암브록솔(뮤코솔반)|x|거담제|점액 분비 촉진·점도 감소|가래 배출 도움|기관지염|구역, 위장 불편|1회 30mg 1일 3회|일
+이프라트로피움(아트로벤트)|x|단시간 항콜린 기관지확장제|무스카린 수용체 차단|기관지 확장|COPD, 천식 보조|입마름, 쓴맛|1회 흡입 1~2회 1일 3~4회|전
+플루티카손(플릭소나제 비강 스프레이)|x|비강 스테로이드|국소 염증 억제|알레르기 비염 증상 조절|비염, 코막힘|코피, 비강 건조|1일 1~2회 비강 분무|전
+글리클라지드(디아미크롱)|su|설포닐우레아|췌장 인슐린 분비 촉진|혈당 강하|제2형 당뇨|저혈당, 체중 증가|1일 1~2회 30~120mg|전
+리나글립틴(트라젠타)|dpp4|DPP-4 억제제|인크레틴 분해 억제|혈당 강하|제2형 당뇨|상기도감염, 췌장염(드묾)|1일 1회 5mg|전
+리라글루티드(빅토자)|x|GLP-1 작용제(주사)|GLP-1 수용체 작용|혈당 강하, 식욕 감소|제2형 당뇨|구역, 구토, 췌장염|1일 1회 피하주사 0.6~1.8mg|전
+비타민D3(콜레칼시페롤)|x|비타민|칼슘 흡수 촉진|뼈 건강, 결핍 교정|비타민D 결핍, 골다공증 보조|과량 시 고칼슘혈증|1일 400~2,000IU|일
+리세드로네이트(액토넬)|x|비스포스포네이트|파골세포 억제|골밀도 증가|골다공증|식도염, 복통|주 1회 35mg 또는 매일 5mg|전
+아세클로페낙(에어탈)|nsaid bleed|NSAID|COX 억제|소염진통|관절염, 근골격 통증|위장장애, 두통|1회 100mg 1일 2회 식후|전
+멜록시캄(모빅)|nsaid bleed|NSAID(COX-2 우선)|COX-2 우선 억제|소염진통|골관절염, 류마티스관절염|위장장애, 부종|1일 1회 7.5~15mg|전
+티자니딘(시르달루드)|cns|근이완제|α2 작용으로 척수 반사 억제|근긴장·경직 완화|근골격 경직|졸림, 저혈압|1회 2~4mg 1일 3회|전
+에페리손(미오날)|x|근이완제|근긴장 완화·혈류 개선|근육 뭉침·경직 완화|요통, 경부 근긴장|졸림, 어지러움|1회 50mg 1일 3회 식후|전
+콜히친(콜킨)|colch|통풍 치료제|미세소관 억제로 염증 억제|통풍 발작 완화|급성 통풍, 가족성 지중해열|설사, 구역(과량 시 독성)|처방 용법 엄수|전
+알로푸리놀(자이로릭)|x|요산 합성 억제제|잔틴산화효소 억제|요산 감소|통풍, 고요산혈증|발진, 간수치 상승|1일 100~300mg 식후|전
+페북소스타트(페브릭)|x|요산 합성 억제제|잔틴산화효소 선택 억제|요산 감소|통풍|간수치 상승, 심혈관 위험 주의|1일 1회 40~80mg|전
+벤라팍신(이팩사)|ssri|SNRI|세로토닌·노르에피네프린 재흡수 억제|우울·불안 개선|우울증, 범불안장애|구역, 혈압 상승, 불면|1일 1회 75~225mg|전
+부프로피온(웰부트린)|x|항우울제|도파민·NE 재흡수 억제|우울 개선, 금연 보조|우울증, 금연|불면, 경련 위험|1일 150~300mg|전
+로라제팜(아티반)|cns|벤조디아제핀|GABA-A 증강|항불안·진정|불안, 불면, 경련 중첩|졸림, 의존|1회 0.5~2mg|전
+클로나제팜(리보트릴)|cns|벤조디아제핀|GABA-A 증강|항경련·공황 완화|간질, 공황장애|졸림, 의존|1일 0.5~2mg 분복|전
+멜라토닌(서카딘)|x|수면 유도제|MT1/MT2 수용체 작용|수면 리듬 조절|55세 이상 불면|졸림, 두통|취침 1~2시간 전 2mg|전
+올란자핀(자이프렉사)|cns|비정형 항정신병약|D2·5-HT2 차단|정신증 증상 조절|조현병, 양극성장애|체중 증가, 졸림, 대사 이상|1일 5~20mg|전
+메틸페니데이트(콘서타)|x|중추신경 자극제|도파민·NE 재흡수 억제|집중력·과잉행동 개선|ADHD(마약류)|불면, 식욕 감소, 두근거림|1일 1회 아침 18~54mg|전
+아목시실린·클라불란산(오구멘틴)|abx|페니실린+β-락타마제 억제제|세포벽 합성 억제|내성균 포함 세균 감염 치료|부비동염, 중이염, 요로감염|설사, 발진, 간수치 상승|1회 625mg 1일 3회 식사 시작 시|전
+레보플록사신(크라비트)|quin|퀴놀론 항생제|DNA 자이레이스 억제|광범위 항균|폐렴, 요로감염, 부비동염|건염, 광과민, QT 연장|1일 1회 500~750mg|전
+이트라코나졸(스포라녹스)|azole|항진균제|진균 CYP51 억제|진균 감염 치료|조갑진균증, 심재성 진균증|간독성, 심부전 악화 주의|제품·질환별 용법|전
+시메티콘(가스 완화제)|x|소포제|가스 기포의 표면장력 감소|복부 팽만·가스 완화|가스 참, 더부룩함|드묾|1회 40~125mg 1일 3~4회 식후|일
+메티마졸(갑상선 항진 치료제)|x|항갑상선제|갑상선호르몬 합성 억제|갑상선 기능 정상화|갑상선기능항진증|발진, 무과립구증(드묾), 간독성|질환·검사 수치에 따라 조절|전`.split('\n').map(l=>{const[n,t,c,m,e,u,s,r,g]=l.split('|');return{n,t:t.split(' '),c,m,e,u,s,r,p:g==='일'?'일반의약품 · 약국에서 처방전 없이 구입 가능 · 가격은 약국·규격별로 다름 · 대략적 참고치':'전문의약품 · 처방전 필요 · 보험 적용 시 약값 본인부담은 보통 수천 원 이내(처방 일수·병원급에 따라 다름) · 대략적 참고치'}});D.push(...D4);
+const DOSE=`아세트아미노펜|1회 500~1,000mg, 4~6시간 간격, 1일 최대 4g(가급적 3g 이내). 식사 무관
+이부프로펜|1회 200~400mg, 4~6시간 간격 식후, OTC 기준 1일 최대 1,200mg
+나프록센|1회 250~500mg 1일 2회 식후
+아스피린|혈전 예방: 1일 1회 100mg 식후 / 해열진통: 1회 500mg 필요시
+와파린|1일 1회 같은 시각, INR(통상 2~3)에 맞춰 개인별 조절. 임의 변경 금지
+리바록사반|심방세동: 1일 1회 20mg 식사와 함께(신기능 저하 시 15mg)
+클로피도그렐|1일 1회 75mg
+암로디핀|1일 1회 5mg(최대 10mg)
+로사르탄|1일 1회 50mg(최대 100mg)
+발사르탄|1일 1회 80mg(최대 160mg)
+에날라프릴|1일 1~2회 5~20mg
+히드로클로로티아지드|1일 1회 12.5~25mg 아침
+푸로세미드|1일 1회 20~40mg 아침(야간 배뇨 방지)
+아토르바스타틴|1일 1회 10~80mg
+로수바스타틴|1일 1회 5~20mg
+메트포르민|500mg 1일 1~2회 식사 중/직후, 점진 증량(최대 2,000mg)
+글리메피리드|1일 1회 1~4mg 아침식사 직전
+시타글립틴|1일 1회 100mg(신기능 저하 시 감량)
+레보티록신|1일 1회 공복, 식사 30~60분 전. 용량은 TSH에 따라 조절
+오메프라졸|1일 1회 20mg 아침 식전
+에소메프라졸|1일 1회 20~40mg 식전
+파모티딘|1회 20mg 1일 2회 또는 취침 전 40mg
+아목시실린|1회 500mg 1일 3회(8시간 간격) 5~7일, 처방 기간 끝까지
+클래리트로마이신|1회 250~500mg 1일 2회, 처방 기간 복용
+시프로플록사신|1회 250~500mg 1일 2회, 우유·제산제와 2시간 간격
+세티리진|1일 1회 10mg 저녁
+몬테루카스트|1일 1회 10mg 저녁
+살부타몰|흡입 1~2회(100μg/회), 필요시 4~6시간 간격
+프레드니솔론|5~60mg/일 질환별 처방. 임의 중단 금지, 서서히 감량
+설트랄린|1일 1회 50mg 시작(최대 200mg)
+에스시탈로프람|1일 1회 10mg(최대 20mg)
+알프라졸람|1회 0.25~0.5mg 1일 2~3회, 단기 사용
+졸피뎀|취침 직전 5~10mg(여성 5mg), 7~10일 이내
+트라마돌|1회 50~100mg 4~6시간 간격, 1일 최대 400mg
+가바펜틴|300mg 1일 1회로 시작해 900~1,800mg/일 분할 복용
+리도카인|주사: 부위·체중별 용량을 의료진이 투여 / 젤·패치: 얇게 도포
+에피네프린|아나필락시스: 성인 0.3mg 허벅지 외측 근육주사(에피펜), 5~15분 후 반복 가능
+펜타닐|패치 12~100μg/h, 72시간마다 교체. 의료진 처방(마약류)
+모르핀|서방정은 12시간 간격, 용량은 의료진 지시(마약류)
+케토롤락|주사 15~30mg 6시간 간격, 최대 5일
+디클로페낙|정제 1회 25~50mg 1일 2~3회 식후 / 겔 1일 3~4회 도포
+셀레콕시브|1일 100~200mg(1~2회 분할)
+록소프로펜|1회 60mg 1일 3회 식후
+아지트로마이신|500mg 1일 1회 3일 또는 1일차 500mg 후 250mg 4일
+로페라미드|초회 4mg, 이후 설사마다 2mg, OTC 1일 최대 8mg
+비사코딜|경구 5~10mg 취침 전 / 좌약 10mg 아침
+니트로글리세린|증상 시 혀 밑 1정(0.6mg), 5분 간격 최대 3회. 호전 없으면 119
+하이드로코르티손|1일 1~2회 얇게 도포, 1~2주 이내
+오셀타미비르|75mg 1일 2회 5일, 증상 48시간 내 시작
+인슐린글라진|1일 1회 같은 시각 피하주사, 용량 개인별
+디곡신|0.125~0.25mg 1일 1회, 혈중농도 모니터링
+푸시드산|1일 2~3회 얇게 도포, 7~10일 이내
+무피로신|1일 3회 얇게 도포, 최대 10일
+포비돈요오드|상처 세척 후 1일 1~3회 도포
+센텔라|1일 1~2회 환부에 얇게 도포
+덱스판테놀|1일 1~수회 얇게 도포
+은설파디아진|1일 1~2회 얇게 도포(의료진 지시)
+케토프로펜|제품 설명서대로 1일 1~2회 1매 부착, 부착 부위 햇빛 노출 금지
+클로트리마졸|1일 2~3회 도포, 증상 소실 후 1~2주 더
+테르비나핀|1일 1~2회 도포, 1~2주
+아시클로버|증상 시작 즉시 1일 5회(약 4시간 간격) 도포
+인공눈물|1회 1~2방울, 1일 4~6회 필요시
+옥시메타졸린|1회 1~2번 분무, 1일 2~3회, 3~5일 이내
+아다팔렌|1일 1회 저녁 세안 후 얇게 도포`.split('\n').map(l=>l.split('|'));
+D.forEach(d=>{const x=DOSE.find(y=>d.n.startsWith(y[0]));d.r=d.r||(x?x[1]:'의사·약사의 지시에 따름')});
+const PRICE=`아세트아미노펜|일반의약품 · 약 2,000~5,000원(10~20정)
+이부프로펜|일반의약품 · 약 3,000~8,000원
+나프록센|일반의약품 · 약 4,000~8,000원
+아스피린|해열진통용은 일반의약품(약 4,000~7,000원), 100mg 저용량 혈전예방용은 전문의약품(보험 적용)
+파모티딘|일반 약 3,000~6,000원 / 처방 시 보험 적용
+세티리진|일반의약품 · 약 3,000~8,000원
+로페라미드|일반의약품 · 약 3,000~6,000원
+비사코딜|일반의약품 · 약 3,000~7,000원
+디클로페낙|젤·에멀젤(일반) 약 6,000~12,000원 / 정제·주사는 전문의약품(보험 적용)
+푸시드산|일반의약품 · 약 4,000~7,000원
+포비돈요오드|일반의약품 · 약 2,000~6,000원
+센텔라|일반의약품 · 약 5,000~9,000원
+덱스판테놀|일반의약품 · 약 8,000~15,000원
+케토프로펜|일반의약품 · 약 5,000~12,000원(매수에 따라)
+클로트리마졸|일반의약품 · 약 4,000~8,000원
+테르비나핀|일반의약품 · 약 8,000~15,000원
+아시클로버|일반의약품(연고) · 약 5,000~12,000원
+인공눈물|일반의약품 · 약 3,000~12,000원(일회용/병 형태에 따라)
+옥시메타졸린|일반의약품 · 약 5,000~10,000원
+하이드로코르티손|약한 농도 일반의약품 · 약 4,000~9,000원
+에피네프린|에피펜 등 자가주사는 전문의약품이며 고가 · 보험 적용 여부는 약국·병원에 확인
+펜타닐|마약류 · 병원 처방으로만 가능, 본인부담은 상황별 상이
+모르핀|마약류 · 병원 처방으로만 가능, 본인부담은 상황별 상이
+인슐린글라진|전문의약품 · 보험 적용, 본인부담 보통 수천~수만 원 수준
+리도카인|주사는 병원 사용 · 젤·패치 등은 제품별로 일반/전문 상이
+무피로신|전문의약품(처방 필요) · 보험 적용 시 수천 원 이내
+은설파디아진|전문의약품(처방 필요) · 보험 적용 시 수천 원 이내
+아다팔렌|전문의약품(처방 필요) · 여드름은 비급여일 수 있어 약 1~3만 원대(변동)
+오셀타미비르|전문의약품 · 독감 조건에 따라 보험 여부가 달라 본인부담 수천~1만 원대 이상`.split('\n').map(l=>l.split('|'));
+D.forEach(d=>{if(d.p)return;const x=PRICE.find(y=>d.n.startsWith(y[0]));d.p=(x?x[1]:'전문의약품 · 처방전 필요 · 보험 적용 시 약값 본인부담 보통 수천 원 이내(처방 일수·병원 종류에 따라 다름)')+' · 대략적 참고치'});
+// 상호작용 규칙: [태그A, 태그B, 수준, 설명]
+const RULES=[['warf','bleed','danger','출혈 위험이 크게 증가합니다. 반드시 의사와 상의하세요.'],['warf','macro','danger','와파린 효과(INR)가 상승해 출혈 위험이 커집니다.'],['bleed','bleed','warn','출혈 위험 가산 — 항혈소판·항응고·NSAID·SSRI 병용 시 주의'],['nsaid','nsaid','warn','NSAID 중복 투여입니다. 위장관·신장 부작용이 증가합니다.'],['nsaid','asa','warn','위장관 출혈 증가, 아스피린의 심장보호 효과가 감소할 수 있습니다.'],['nsaid','raas','warn','신기능 저하 및 혈압약 효과 감소 위험(특히 이뇨제 포함 시 “트리플 위험”).'],['nsaid','diur','warn','이뇨 효과 감소와 신기능 저하 위험이 있습니다.'],['raas','diur','info','저혈압·전해질 이상에 유의하며 정기적 검사가 필요합니다.'],['macro','statin','danger','스타틴 혈중농도 증가로 횡문근융해(근병증) 위험이 커집니다.'],['ssri','opi','danger','세로토닌증후군 및 경련 위험이 있습니다.'],['cns','cns','danger','중추신경 억제(졸음·호흡억제)가 가중됩니다. 음주도 피하세요.'],['opi','cns','danger','오피오이드와 진정제 병용은 호흡억제 위험이 있습니다.'],['quin','nsaid','warn','경련 위험이 증가할 수 있습니다.'],['ster','nsaid','warn','위궤양·위장관 출혈 위험이 증가합니다.'],['su','macro','warn','저혈당 위험이 증가합니다.'],['su','quin','warn','저혈당 위험이 증가합니다.'],['thy','ppi','info','제산·PPI는 레보티록신 흡수를 줄일 수 있어 TSH 모니터링이 필요합니다.']];
+RULES.push(['colch','macro','danger','콜히친 독성 위험이 크게 올라요. 병용을 피하거나 용량 조정이 필요해요.'],['colch','statin','warn','근병증 위험이 커져요.'],['bb','su','warn','저혈당 증상(떨림·빠른 맥박)이 가려질 수 있어요.'],['bb','ins','warn','저혈당 증상이 가려질 수 있어요. 혈당을 자주 확인하세요.'],['bb','amio','warn','서맥·방실차단 위험이 커져요.'],['bb','epi','warn','에피네프린 효과가 떨어지거나 혈압이 크게 오를 수 있어요.'],['amio','warf','danger','와파린 효과(INR)가 올라 출혈 위험이 커져요.'],['amio','statin','warn','일부 스타틴(특히 심바스타틴)의 근병증 위험이 커져요.'],['azole','warf','danger','와파린 효과(INR)가 올라 출혈 위험이 커져요.'],['metro','warf','danger','와파린 효과(INR)가 올라 출혈 위험이 커져요.'],['raas','k','warn','고칼륨혈증 위험이 커져요. 혈중 칼륨 검사가 필요해요.'],['ssri','ser','warn','세로토닌증후군 위험이 있어요(덱스트로메토르판 병용).'],['tca','ssri','warn','세로토닌증후군·QT 연장 위험이 커져요.'],['chel','thy','info','철분·칼슘·제산제는 레보티록신 흡수를 줄여요. 4시간 이상 간격을 두세요.'],['chel','quin','warn','시프로플록사신 흡수가 줄어요. 2시간 이상 간격을 두세요.'],['ster','ins','info','스테로이드는 혈당을 올려 인슐린 용량 조정이 필요할 수 있어요.'],['ster','metf','info','스테로이드는 혈당을 올려 당뇨약 효과가 떨어질 수 있어요.'],['quin','ster','warn','건염·건파열 위험이 커져요.'],['sglt','diur','warn','탈수·저혈압 위험이 커져요.'],['ster','ster','warn','스테로이드 중복 투여예요. 부작용이 커져요.']);
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem('medi'))}catch(e){}S=S||{meds:[],log:{},notif:false};
+const save=()=>{try{localStorage.setItem('medi',JSON.stringify(S))}catch(e){}};
+const ymd=d=>d.toLocaleDateString('sv'),T=()=>ymd(new Date());
+const slots=date=>S.meds.filter(m=>m.start<=date).flatMap(m=>m.times.map(t=>({m,t,k:m.id+'@'+t})));
+const ratio=date=>{const s=slots(date);if(!s.length)return null;const L=S.log[date]||{};return s.filter(x=>L[x.k]).length/s.length};
+const PAGES=[['home','홈'],['triage','증상 체크'],['search','약 정보'],['pharmacy','약국 찾기'],['quiz','약 퀴즈'],['meds','내 약'],['today','오늘 복약'],['calendar','달력'],['interact','상호작용'],['emerg','응급 카드'],['report','복약 리포트'],['settings','설정']];
+let cm=new Date(),selI=[];
+function toggle(k){const d=T(),L=S.log[d]=S.log[d]||{},id=+k.split('@')[0],m=S.meds.find(x=>x.id===id);L[k]=!L[k];if(m&&m.stock!=null)m.stock+=L[k]?-1:1;save();R()}
+function addMed(e){e.preventDefault();const f=e.target,ts=f.t.value.split(',').map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0'));if(!ts.length){alert('시간을 08:00,20:00 형식으로 입력하세요');return}S.meds.push({id:Date.now(),name:f.n.value.trim(),dose:f.d.value,times:ts,stock:+f.s.value||0,start:T()});save();R()}
+let pend=0;function toast(m){const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#25214a;color:#fff;padding:12px 20px;border-radius:12px;z-index:99';document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+function alert(m){toast(m)}
+function delMed(id){if(pend!==id){pend=id;R();return}pend=0;S.meds=S.meds.filter(m=>m.id!==id);save();R()}
+function interactions(names){const ds=names.map(n=>D.find(d=>d.n===n)).filter(Boolean),out=[];for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)RULES.forEach(([a,b,lv,msg])=>{const A=ds[i].t,B=ds[j].t;if((A.includes(a)&&B.includes(b))||(A.includes(b)&&B.includes(a)))out.push({lv,t:ds[i].n.split('(')[0]+' + '+ds[j].n.split('(')[0],msg})});return out}
+const alerts=l=>l.length?l.map(a=>`<div class="al ${a.lv}"><b>${{danger:'🚫 위험',warn:'⚠️ 주의',info:'ℹ️ 참고'}[a.lv]} · ${esc(a.t)}</b><br>${esc(a.msg)}</div>`).join(''):'<div class="al info">등록된 규칙상 알려진 상호작용이 없습니다. (모든 상호작용을 포함하지는 않습니다)</div>';
+const opts=`<datalist id="dl">${D.map(d=>`<option value="${esc(d.n)}">`).join('')}</datalist>`;
+const P={triage(){const c=ts[ts.length-1],ch=tp.map(x=>`<span class="chip">${esc(x)}</span>`).join('→'),back=tp.length?'<button class="btn g" onclick="tp.pop();ts.pop();R()">← 이전</button> ':'';if(TRR[c]){const r=TRR[c],lv=(r.lv<1&&(tx.s==2||tx.d==2||tx.h>0))?1:r.lv,L=['🟢 가벼운 증상','🟠 진료 권장','🔴 응급'][lv];return`<h1>증상 체크 결과</h1><div class="card hero lv${lv}"><b>${L}</b><h1 style="margin:6px 0">${esc(r.t)}</h1>${esc(r.ds)}${r.lv==2?'<p><a class="btn g" href="tel:119" style="text-decoration:none">📞 119 전화</a></p>':''}</div><div class="card"><h2>선택한 내용 종합</h2>${ch}</div>${nt()}${r.dr.length?'<h2>💊 참고할 수 있는 약</h2>'+r.dr.map(n=>{const d=D.find(x=>x.n.startsWith(n));return d?`<div class="card row">${ico(d)}<div><b>${esc(d.n)}</b><div class="sub">${esc(d.e)}</div><div class="sub">💊 ${esc(d.r)}</div></div></div>`:''}).join(''):''}<div class="card"><h2>🏠 관리 방법</h2>${esc(r.c)}</div><div class="al danger"><b>이럴 땐 바로 진료</b><br>${esc(r.w)}</div><div class="row">${back}<button class="btn g" onclick="tx={};tp=[];ts=['start'];R()">처음부터</button><a class="btn" href="#pharmacy" style="text-decoration:none">📍 약국 찾기</a></div><p class="sub">※ 참고용 정보이며 진단이 아닙니다. 증상이 심하면 의료기관을 방문하세요.</p>`}const n=TRN[c];return`<h1>증상 체크</h1><p class="sub">${tp.length+1}단계 · 해당하는 것을 눌러 주세요</p>${ch?`<div style="margin-bottom:12px">${ch}</div>`:''}<div class="grid">${n.o.map((x,i)=>`<button class="opt" onclick="tgo(${i})">${esc(x[0])}</button>`).join('')}</div><p>${back}</p>`},pharmacy(){return`<h1>약국 찾기</h1><div class="card"><h2>📍 내 주변 약국</h2><p class="sub">동·역 이름을 입력하거나 내 위치를 쓰면 네이버·카카오·구글 지도 링크가 만들어져요.</p><input id="loc" placeholder="동·역 이름 (예: 화정동, 강남역)" oninput="lk()" style="width:100%"><label class="sub"><input type="checkbox" id="nt" onchange="lk()"> 심야·24시 약국 우선</label><div class="row" style="margin:6px 0"><button class="btn g" onclick="gps()">📡 내 위치 사용</button></div><div id="lk"></div></div><div class="card"><h2>📞 약국에 전화로 재고 물어보기</h2>${opts}<p class="sub">약국별 실시간 재고는 이 앱에서 직접 확인할 수 없어요. 찾는 약을 고르면 전화 문구를 만들어 드려요.</p><input id="pd" list="dl" placeholder="찾는 약" oninput="ps()" style="width:100%"><div class="al info" id="pt">약을 선택하면 문구가 만들어져요.</div></div><div class="card"><h2>🚨 연락처·링크</h2><div class="row"><a class="btn s" href="tel:119" style="text-decoration:none">119 응급</a><a class="btn" href="tel:1339" style="text-decoration:none">1339 질병관리청</a><a class="btn g" target="_blank" rel="noopener" href="https://www.e-gen.or.kr">응급의료포털</a><a class="btn g" target="_blank" rel="noopener" href="https://www.pharm114.or.kr">휴일지킴이약국</a><a class="btn g" target="_blank" rel="noopener" href="https://nedrug.mfds.go.kr">의약품안전나라</a></div></div>`},
+home(){const d=T(),s=slots(d),L=S.log[d]||{},n=s.filter(x=>L[x.k]).length,p=s.length?Math.round(n/s.length*100):0,low=S.meds.filter(m=>m.stock<=5),names=S.meds.map(m=>m.name),ia=interactions(names);
+const days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);const r=ratio(ymd(x));return`<div><span style="height:${(r||0)*130}px"></span>${x.getDate()}일</div>`}).join('');
+return`<div class="card hero row"><div class="ring" style="background:conic-gradient(#fff ${p}%,rgba(255,255,255,.3) 0)"><b>${p}%</b></div><div><h1 style="margin:0">오늘의 복약 ${n}/${s.length}</h1><p style="margin:6px 0 12px">${s.length?'꾸준한 복약이 건강의 시작이에요 💊':'아직 등록된 약이 없어요. 먼저 약을 추가해보세요.'}</p><a class="btn g" href="#${s.length?'today':'meds'}" style="text-decoration:none">${s.length?'복약 체크하기':'약 등록하기'}</a></div></div>
+<div class="grid"><a class="card tile" href="#triage"><h2>🩺 증상 체크</h2><p class="sub">불편한 증상을 단계별로 골라 보세요</p></a><a class="card tile" href="#pharmacy"><h2>📍 약국 찾기</h2><p class="sub">근처 약국과 재고 문의 문구</p></a><a class="card tile" href="#search"><h2>💊 약 정보</h2><p class="sub">작용기전·효과·부작용 검색</p></a><a class="card tile" href="#quiz"><h2>🧠 약 퀴즈</h2><p class="sub">약리학·생활 속 약 상식 퀴즈</p></a></div>
+<div class="grid"><div class="card"><h2>최근 7일 이행률</h2><div class="bars">${days}</div></div>
+<div class="card"><h2>알림</h2>${low.map(m=>`<div class="al warn">📦 ${esc(m.name)} 잔여 ${m.stock}회분 — 재처방 필요</div>`).join('')||'<p class="sub">재고 부족 약이 없어요.</p>'}${ia.some(a=>a.lv!=='info')?`<div class="al danger">내 약 사이에 상호작용 ${ia.length}건이 있어요. <a href="#interact">확인하기</a></div>`:''}</div></div>`},
+today(){const s=slots(T()).sort((a,b)=>a.t.localeCompare(b.t)),L=S.log[T()]||{};return`<h1>오늘 복약</h1>${s.map(x=>`<div class="chk ${L[x.k]?'done':''}" onclick="toggle('${x.k}')"><i>${L[x.k]?'✓':''}</i><div><b>${x.t}</b> · ${esc(x.m.name)}<div class="sub">${esc(x.m.dose)}</div></div></div>`).join('')||'<div class="card sub">오늘 복용할 약이 없어요.</div>'}`},
+meds(){return`<h1>내 약 관리</h1>${opts}<div class="card"><h2>➕ 새 약 등록</h2><form onsubmit="addMed(event)"><label class="fl">약 이름<input name="n" list="dl" placeholder="예: 타이레놀 (검색 가능)" required></label><label class="fl">1회 용량<input name="d" placeholder="예: 1정, 5mg" required></label><label class="fl wide">복용 시간 (쉼표로 구분)<input name="t" placeholder="08:00,20:00" required></label><div class="wide row">${[['아침','08:00'],['점심','12:00'],['저녁','19:00'],['취침 전','22:00']].map(x=>`<button type="button" class="btn g" onclick="qt('${x[1]}')">${x[0]} ${x[1]}</button>`).join('')}</div><label class="fl wide">남은 수량 (회분)<input name="s" type="number" min="0" placeholder="예: 30"></label><button class="btn wide">💊 약 등록하기</button></form></div>${S.meds.map(m=>`<div class="card row"><div style="flex:1"><b>${esc(m.name)}</b> <span class="tag">${esc(m.dose)}</span><div class="sub">⏰ ${m.times.join(', ')} · 📦 ${m.stock}회분</div></div><button class="btn s" onclick="delMed(${m.id})">${pend===m.id?'정말 삭제?':'삭제'}</button></div>`).join('')}`},
+search(){return`<h1>약 정보 검색</h1><div class="card row"><input id="q" placeholder="약 이름, 성분, 분류, 효능 검색" oninput="sr()" style="flex:1"></div><div id="res"></div><p class="sub">현재 ${D.length}종 수록 · 데이터는 학습용 요약입니다. 가격은 대략적인 참고 범위이며 약국·규격별로 달라요. 정확한 보험약가는 건강보험심사평가원(hira.or.kr)에서, 공식 약 정보는 식약처 의약품안전나라에서 확인하세요.</p>`},
+interact(){return`<h1>약물 상호작용 체커</h1>${opts}<div class="card"><div class="row"><input id="ia" list="dl" placeholder="약 이름 입력 후 추가" style="flex:1"><button class="btn" onclick="addI()">추가</button><button class="btn g" onclick="selI=S.meds.map(m=>m.name).filter(n=>D.some(d=>d.n===n));R()">내 약 불러오기</button></div><div style="margin-top:10px">${selI.map((n,i)=>`<span class="chip">${esc(n.split('(')[0])}<button onclick="selI.splice(${i},1);R()">✕</button></span>`).join('')}</div></div>${selI.length>1?alerts(interactions(selI)):'<p class="sub">두 가지 이상의 약을 선택하세요.</p>'}`},
+settings(){return`<h1>설정</h1>${themeUI()}<div class="card"><h2>복약 알림</h2><p class="sub">탭이 열려 있는 동안 복용 시간에 브라우저 알림을 보냅니다.</p><button class="btn" onclick="notif()">${S.notif?'알림 끄기':'알림 켜기'}</button></div><div class="card"><h2>데이터</h2><p class="sub">모든 정보는 이 브라우저에만 저장됩니다(서버 전송 없음).</p><div class="row"><button class="btn g" onclick="exp()">JSON 내보내기</button><button class="btn s" onclick="if(!window.rz){rz=1;this.textContent='한 번 더 누르면 모두 삭제';return}S={meds:[],log:{},notif:false};save();rz=0;R()">전체 초기화</button></div></div>`}};
+const TR=`start|어떤 증상이 가장 불편한가요?|🌡️ 열이 나요>fever;🤧 기침·콧물·목아픔>cold;🤕 두통>head;🤢 복통·구토·설사>belly;🦴 다침·삠·골절>trauma;🩸 출혈·화상>bleed;🔴 피부 발진·가려움>skin;💔 가슴 통증·숨참>chest
+fever|열과 함께 나타나는 증상이 있나요?|기침·콧물·근육통>r_flu;목이 아파요>r_throat;심한 두통+목 뻣뻣함·의식저하>r_men;다른 증상 없음>r_fever
+cold|증상이 얼마나 지속됐나요?|3일 이내>cold2;열흘 이상>r_long
+cold2|열이나 몸살이 있나요?|있어요>r_flu;없어요>r_cold
+head|어떤 두통인가요?|머리 전체가 조이듯 지끈>r_tens;한쪽이 욱신·빛/소리에 예민>r_mig;갑자기 벼락치듯 극심·마비·말 어눌>r_stroke
+belly|어떤 증상인가요?|윗배 쓰림·속쓰림·신물>r_gerd;설사·구토>r_gas;오른쪽 아랫배 심한 통증+열>r_app;생리통>r_dys
+trauma|상태는 어떤가요?|붓고 멍·체중 실으면 아픔>r_sp;뼈 변형·움직일 수 없음>r_fx;머리 부딪힌 후 구토·졸림>r_hd
+bleed|어떤 상황인가요?|얕은 긁힘·베임>r_ab;깊고 압박해도 계속 출혈>r_bs;화상(물집·벗겨짐)>r_bn
+skin|어떤 증상인가요?|가려운 두드러기>r_urt;얼굴·입술 붓고 숨이 참>r_ana;건조·붉은 습진>r_ecz;발가락 사이 껍질·가려움>r_fun;입술 주위 물집>r_her;눈 뻑뻑함·이물감>r_eye;코막힘>r_nose
+chest|어떤 증상인가요?|가슴 압박감·식은땀·팔로 뻗침>r_mi;쌕쌕거림·기침 발작>r_asth
+r:r_flu|독감·감기 몸살 가능성|1|발열과 근육통, 호흡기 증상이 함께 있어 바이러스성 상기도 감염이나 독감이 의심돼요.|아세트아미노펜;오셀타미비르|충분한 수분과 휴식. 독감은 증상 48시간 내 항바이러스제가 효과적|39℃ 이상 3일 지속, 호흡곤란, 의식 혼미
+r:r_throat|인후염 가능성|1|열과 인후통이 함께 있어요. 바이러스성이 흔하지만 세균성(연쇄상구균)도 가능해요.|아세트아미노펜;이부프로펜|따뜻한 물, 가글. 항생제는 의사 진단 후 복용|침 삼키기 힘듦, 한쪽 편도 심한 부음
+r:r_men|뇌수막염 의심|2|발열+심한 두통+목 뻣뻣함은 응급 신호예요.||지체 없이 119 또는 응급실|지금 바로 119
+r:r_fever|단순 발열|0|뚜렷한 동반 증상 없는 발열로, 감염 초기일 수 있어요.|아세트아미노펜|미지근한 물 닦기, 수분 섭취, 체온 기록|3일 넘게 지속, 38.5℃ 이상 반복(소아·고령자는 즉시 진료)
+r:r_cold|일반 감기|0|열 없는 가벼운 상기도 감염으로 보여요.|아세트아미노펜;세티리진|휴식, 따뜻한 물, 가습|열 발생, 10일 이상 지속
+r:r_long|기침 장기화(만성 기침 의심)|1|열흘 이상 지속되면 천식, 역류, 기관지염 등 감기 외 원인을 살펴야 해요.|몬테루카스트|금연, 가습, 원인 검사|체중 감소, 피 섞인 가래, 야간 발한
+r:r_tens|긴장성 두통|0|스트레스와 자세로 생기는 흔한 두통이에요.|아세트아미노펜;이부프로펜|휴식, 목·어깨 스트레칭, 수면 관리|갑자기 악화되거나 진통제가 자주 필요
+r:r_mig|편두통 가능성|1|한쪽 박동성 통증과 빛·소리 예민은 편두통의 전형이에요.|이부프로펜;아세트아미노펜|어두운 곳에서 휴식, 초기에 복용|전조가 길거나 월 4회 이상
+r:r_stroke|뇌졸중·뇌출혈 의심|2|급성 극심 두통이나 마비, 말 어눌함은 응급이에요.||시간이 생명입니다. 아스피린 임의 복용 금지|지금 바로 119
+r:r_gerd|위염·역류성식도염 가능성|0|윗배 쓰림과 신물은 위산 관련 질환이 흔해요.|파모티딘;오메프라졸|소식, 취침 3시간 전 금식, 커피·술 줄이기|체중 감소, 검은 변, 삼킴 곤란
+r:r_gas|급성 위장염 가능성|1|설사·구토는 바이러스·세균 감염이 흔해요.|로페라미드|경구 수분·전해질 보충. 열·혈변이 있으면 지사제 금지|탈수(소변 감소), 혈변, 고열
+r:r_app|맹장염 의심|2|오른쪽 아랫배 통증+열은 응급 수술이 필요할 수 있어요.||금식, 진통제 먹지 말고 응급실 방문|바로 응급실
+r:r_dys|월경통|0|생리와 관련한 하복부 통증이에요.|이부프로펜|온찜질, 가벼운 운동|갑자기 심해지거나 비정상 출혈
+r:r_sp|염좌(삠)|0|인대 손상으로 보이며 RICE가 기본이에요.|이부프로펜;케토프로펜;디클로페낙|휴식·냉찜질·압박·거상(24~48시간)|체중을 전혀 못 싣거나 변형
+r:r_fx|골절 의심|2|변형이나 움직일 수 없는 통증은 골절 가능성이 커요.|아세트아미노펜|움직이지 말고 부목 고정 후 응급실|뼈가 보이거나 감각 저하 시 119
+r:r_hd|두부 손상(뇌진탕 이상)|2|머리 외상 후 구토·졸림은 두개내 출혈 가능성이 있어요.||안정, 의식 확인, 119 연락|지금 바로 119
+r:r_ab|찰과상·가벼운 상처|0|표피 위주의 가벼운 상처예요.|포비돈요오드;푸시드산;센텔라정량추출물;덱스판테놀|흐르는 물로 세척 후 소독·밴드|48시간 후 붓기·고름, 파상풍 접종 확인
+r:r_bs|심한 출혈|2|계속되는 출혈은 응급이에요.||깨끗한 천으로 강하게 직접 압박, 심장보다 높게 유지|지금 바로 119
+r:r_bn|화상|1|물집 이상은 병원 진료가 좋아요.|은설파디아진;덱스판테놀;아세트아미노펜|흐르는 찬물 20분. 얼음·치약·된장 금지|얼굴·손·관절·넓은 면적
+r:r_urt|두드러기|0|알레르기 반응이 흔해요.|세티리진|원인 회피, 서늘하게 유지|호흡곤란·얼굴 부음 동반
+r:r_ana|아나필락시스 의심|2|심한 알레르기 쇼크 가능성이 있어요.|에피네프린|에피펜이 있으면 허벅지 바깥 근육에 주사 후 119|지금 바로 119
+r:r_ecz|습진·피부 건조|0|보습 부족과 염증이 흔해요.|하이드로코르티손;덱스판테놀;세티리진|보습제를 충분히, 뜨거운 물 피하기|감염 징후, 2주 이상 지속
+r:r_mi|심근경색 의심|2|가슴 압박감+식은땀은 응급이에요.|아스피린;니트로글리세린|즉시 119, 안정. 약 복용은 의료진 지시에 따르세요|지금 바로 119
+r:r_asth|천식 악화 가능성|1|쌕쌕거림과 기침 발작은 기관지 수축 때문일 수 있어요.|살부타몰|앉아서 안정, 흡입기 사용|입술이 푸르거나 말을 못 하면 119
+r:r_fun|무좀(족부백선) 가능성|0|발가락 사이 껍질·가려움은 곰팡이 감염이 흔해요.|클로트리마졸;테르비나핀|발 청결·건조, 통풍되는 신발, 증상 사라져도 1~2주 더 도포|당뇨 환자, 붓고 고름, 4주 이상 호전 없음
+r:r_her|구순포진(헤르페스) 가능성|0|입술 주위 따갑고 물집이 올라오는 바이러스 감염이에요.|아시클로버|물집 터뜨리지 않기, 초기(전조 시기)에 바로 도포|눈 주변, 10일 이상 지속, 면역저하
+r:r_eye|안구건조·가벼운 결막 자극|0|눈 뻑뻑함과 이물감은 건조·눈 피로가 흔해요.|인공눈물|눈 쉬기(20분마다 먼 곳 보기), 렌즈 휴식|통증·시력저하, 심한 충혈·고름
+r:r_nose|비염·코막힘|0|감기나 알레르기로 인한 코막힘이에요.|옥시메타졸린;세티리진|생리식염수 세척, 가습|분무형은 3~5일 넘게 쓰지 않기, 열·누런 콧물 지속`,TRN={},TRR={};
+TR.split('\n').forEach(l=>{if(l.startsWith('r:')){const[i,t,lv,ds,dr,c,w]=l.slice(2).split('|');TRR[i]={t,lv:+lv,ds,dr:dr?dr.split(';'):[],c,w}}else{const[i,q,o]=l.split('|');TRN[i]={q,o:o.split(';').map(x=>x.split('>'))}}});
+let tp=[],ts=['start'],tx={},sd=T();
+TRN.dur={q:'증상이 얼마나 됐나요?',o:[['오늘 시작됨',''],['2~3일 됨',''],['일주일 이상','']]};TRN.sev={q:'불편한 정도는 어떤가요?',o:[['가벼움 (일상 가능)',''],['보통 (불편함)',''],['심함 (일상이 어려움)','']]};TRN.hx={q:'해당되는 사항이 있나요?',o:[['특별히 없음',''],['임신·수유 중',''],['영유아·고령·만성질환 있음','']]};
+function nt(){return[tx.s==2?'증상이 심해 일상이 어려운 상태예요.':'',tx.d==2?'일주일 이상 지속되면 원인 확인이 필요해요.':'',tx.h==1?'임신·수유 중에는 약 복용 전 반드시 의사·약사와 상담하세요.':'',tx.h==2?'영유아·고령·만성질환자는 용량과 약 선택이 달라 진료·약사 상담이 필요해요.':''].filter(Boolean).map(x=>`<div class="al warn">⚠️ ${x}</div>`).join('')}
+function lk(g){const l=$('#loc'),q=((l&&l.value)||'')+(($('#nt')||{}).checked?' 심야 약국':' 약국'),e=encodeURIComponent(q.trim()),u=[['🟢 네이버지도','https://map.naver.com/p/search/'+e],['🟡 카카오맵','https://map.kakao.com/?q='+e],['🔵 구글지도',g||'https://www.google.com/maps/search/'+e]];$('#lk').innerHTML=u.map(([n,h])=>`<a class="btn g" target="_blank" rel="noopener" href="${h}" style="text-decoration:none;display:inline-block;margin:4px 4px 0 0">${n}</a>`).join('')+'<p class="sub">링크가 열리지 않으면 길게 눌러 주소를 복사해 브라우저 주소창에 붙여넣어 주세요.</p>'}
+function gps(){navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>lk('https://www.google.com/maps/search/'+encodeURIComponent('약국')+'/@'+p.coords.latitude+','+p.coords.longitude+',16z'),()=>alert('위치 권한이 없어요. 동·역 이름을 입력해 주세요.')):alert('위치 기능을 지원하지 않아요.')}
+P.calendar=function(){const y=cm.getFullYear(),m=cm.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<f;i++)c+='<div style="border:0;cursor:default"></div>';for(let d=1;d<=n;d++){const ds=ymd(new Date(y,m,d)),r=ratio(ds),s=slots(ds).sort((a,b)=>a.t.localeCompare(b.t)),L=S.log[ds]||{};c+=`<div class="${ds===sd?'sel':''}" onclick="sd='${ds}';R()" style="${r==null?'':`background:rgba(31,182,122,${.12+r*.5})`}"><b>${d}</b>${s.slice(0,3).map(x=>`${L[x.k]?'✅':'⬜'}${x.t} ${esc(x.m.name.split('(')[0].slice(0,6))}`).join('<br>')}${s.length>3?'<br>+'+(s.length-3)+'개':''}</div>`}const ls=slots(sd).sort((a,b)=>a.t.localeCompare(b.t)),LL=S.log[sd]||{};return`<h1>복약 달력</h1><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn g" onclick="cm.setMonth(cm.getMonth()-1);R()">◀</button><b>${y}년 ${m+1}월</b><button class="btn g" onclick="cm.setMonth(cm.getMonth()+1);R()">▶</button></div><div class="cal sub">${'일월화수목금토'.split('').map(x=>`<span style="text-align:center">${x}</span>`).join('')}</div><div class="cal">${c}</div><p class="sub">날짜를 누르면 아래에 상세 일정이 나와요. 초록이 진할수록 이행률이 높아요.</p></div><div class="card"><h2>${sd} 복약 일정</h2>${ls.map(x=>`<div class="chk ${LL[x.k]?'done':''}"><i>${LL[x.k]?'✓':''}</i><div><b>${x.t}</b> · ${esc(x.m.name)} <span class="tag">${esc(x.m.dose)}</span></div></div>`).join('')||'<p class="sub">이 날 복용할 약이 없어요.</p>'}</div>`};
+function tgo(i){const c=ts[ts.length-1],o=TRN[c].o[i];tp.push(o[0]);if(c==='dur'){tx.d=i;ts.push('sev')}else if(c==='sev'){tx.s=i;ts.push('hx')}else if(c==='hx'){tx.h=i;ts.push(tx.r)}else if(TRR[o[1]]&&TRR[o[1]].lv<2){tx={r:o[1]};ts.push('dur')}else{tx={};ts.push(o[1])}R()}
+function ps(){const v=$('#pd').value.split('(')[0];$('#pt').textContent=v?'“안녕하세요, '+v+' 지금 재고 있나요? 가격과 영업 종료 시간도 알려 주세요.” ※ 전문의약품은 처방전이 필요해요.':'약을 선택하면 문구가 만들어져요.'}
+function ico(d){const h=[...d.n].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7)%360,c1=`hsl(${Math.abs(h)} 80% 58%)`,c2=`hsl(${(Math.abs(h)+45)%360} 85% 72%)`,t=d.c+d.n;let g;if(/주사|마취|오피오이드|승압|인슐린/.test(t))g=`<g transform="rotate(-35 24 24)"><rect x="10" y="19" width="24" height="10" rx="3" fill="#fff" stroke="${c1}" stroke-width="2"/><rect x="12" y="21" width="11" height="6" rx="2" fill="${c1}"/><path d="M34 24h8M4 24h6" stroke="${c2}" stroke-width="3" stroke-linecap="round"/></g>`;else if(/흡입|기관지/.test(t))g=`<rect x="15" y="8" width="14" height="28" rx="4" fill="${c1}"/><rect x="15" y="30" width="26" height="10" rx="4" fill="${c2}"/>`;else if(/연고|크림|패치|국소|점안|소독|비충혈|피부|젤/.test(t))g=`<rect x="8" y="15" width="26" height="18" rx="4" fill="${c1}"/><path d="M34 18l8 6-8 6z" fill="${c2}"/>`;else if(/항생제|스타틴|항응고|항혈소판/.test(t))g=`<g transform="rotate(-40 24 24)"><rect x="6" y="16" width="36" height="16" rx="8" fill="${c2}"/><path d="M24 16h10a8 8 0 010 16H24z" fill="${c1}"/></g>`;else g=`<circle cx="24" cy="24" r="16" fill="${c1}"/><circle cx="24" cy="24" r="16" fill="none" stroke="${c2}" stroke-width="3"/><path d="M10 24h28" stroke="#fff" stroke-width="2"/>`;return`<svg class="ico" width="44" height="44" viewBox="0 0 48 48" role="img" aria-label="약 아이콘">${g}</svg>`}
+const PALS=[['aurora','오로라','#7c5cff','#22b8e8'],['sunset','선셋','#ff6a3d','#ff3d8b'],['ocean','오션','#1d6fff','#14c8c8'],['forest','포레스트','#1fa971','#8fcf2a'],['sakura','사쿠라','#e056a8','#a78bfa'],['mango','망고','#f08c00','#ff5e62']];
+function applyTheme(){const r=document.documentElement;r.dataset.pal=S.pal||'aurora';if(S.mode&&S.mode!=='auto')r.dataset.theme=S.mode;else r.removeAttribute('data-theme')}
+function setPal(id){S.pal=id;save();R()}
+function cyc(){const i=PALS.findIndex(p=>p[0]===(S.pal||'aurora'));S.pal=PALS[(i+1)%PALS.length][0];save();R()}
+function themeUI(){const m=S.mode||'auto';return`<div class="card"><h2>🎨 색상 테마</h2><p class="sub">마음에 드는 그라데이션을 고르세요. 선택은 저장돼요. (상단 🎨 버튼으로 빠르게 바꿀 수도 있어요)</p><div class="row">${PALS.map(p=>`<button class="sw ${(S.pal||'aurora')===p[0]?'on':''}" style="background:linear-gradient(135deg,${p[2]},${p[3]})" onclick="setPal('${p[0]}')">${p[1]}</button>`).join('')}</div><h2 style="margin-top:18px">화면 모드</h2><div class="row">${[['auto','자동'],['light','라이트'],['dark','다크']].map(x=>`<button class="btn ${m===x[0]?'':'g'}" onclick="S.mode='${x[0]}';save();R()">${x[1]}</button>`).join('')}</div></div>`}
+function qt(t){const i=document.querySelector('[name=t]'),a=i.value?i.value.split(',').map(x=>x.trim()).filter(Boolean):[];i.value=(a.includes(t)?a.filter(x=>x!==t):[...a,t]).sort().join(',')}
+const QZ=`아세트아미노펜을 과량 복용했을 때 가장 위험한 손상을 받는 장기는?|간|신장|폐|심장|취장|아세트아미노펜의 독성 대사체(NAPQI)가 간세포를 손상시켜요. 해독제는 N-아세틸시스테인이고, 1일 최대량을 지키고 감기약 등 복합제에 든 같은 성분을 중복 복용하지 않는 것이 중요해요.
+이부프로펜 같은 NSAID가 통증과 염증을 줄이는 주된 기전은?|COX 효소 억제로 프로스타글란딘 합성 감소|세균 세포벽 합성 억제|히스타민 H1 수용체 차단|위산 분비 촉진|칼슘채널 차단으로 혈관 확장|NSAID는 COX-1/2를 억제해 프로스타글란딘 생성을 줄여요. 그래서 위 점막 보호 기능도 약해져 위장장애가 흔한 부작용이에요.
+와파린을 복용 중인 사람이 주의해야 할 음식은?|시금치·케일 등 비타민K가 많은 채소를 갑자기 많이 먹기|흰쌀밥|두부|삶은 달걀|우유|비타민K는 응고인자 합성을 돕기 때문에 와파린 효과를 약하게 해요. 먹지 말라는 게 아니라 섭취량을 일정하게 유지하는 것이 핵심이에요.
+자몽주스와 함께 먹을 때 약 농도가 올라 부작용 위험이 커질 수 있는 약 계열은?|스타틴(일부 고지혈증약)|아목시실린|비사코딜|포비돈요오드|인공눈물|자몽은 간·장의 CYP3A4를 억제해 일부 스타틴 등의 혈중농도를 높이고, 근육 손상 위험을 키울 수 있어요.
+항생제를 처방받고 증상이 좋아졌다고 임의로 중단하면 생길 수 있는 가장 큰 문제는?|재발 및 내성균 발생 위험 증가|혈압 상승|골밀도 증가|시력 향상|간 기능 개선|처방된 기간을 채우지 않으면 살아남은 세균이 내성을 얻거나 감염이 재발할 수 있어요. 항생제는 처방 기간대로 복용하세요.
+항생제가 효과를 기대할 수 있는 질환은?|세균성 폐렴|일반 감기|독감|코로나19|수두|항생제는 세균에만 작용해요. 감기·독감·수두 등 바이러스 질환에는 효과가 없고, 필요 없는 항생제 사용은 내성을 키워요.
+소아·청소년이 수두나 독감에 걸렸을 때 피해야 하는 해열진통제 성분은?|아스피린|세티리진|오메프라졸|로페라미드|몬테루카스트|바이러스 감염 중 아스피린을 복용한 소아·청소년에게 라이증후군(간·뇌 손상)이 생길 수 있어 금기예요.
+아나필락시스(심한 알레르기 쇼크) 시 1차로 사용하는 약은?|에피네프린|세티리진|아세트아미노펜|오메프라졸|메트포르민|에피네프린 근육주사(허벅지 바깥쪽)가 1차 치료예요. 항히스타민제는 보조일 뿐 쇼크를 되돌리지 못해요. 사용 후에도 119로 응급실에 가야 해요.
+메트포르민의 가장 흔한 부작용은?|구역·설사 등 위장관 증상|심한 탈모|청력 소실|기관지 수축|혈압 급상승|식사와 함께 복용하고 천천히 증량하면 줄어요. 드물지만 심각한 부작용은 젖산산증이에요.
+글리메피리드 같은 설포닐우레아계 당뇨약에서 특히 주의할 급성 부작용은?|저혈당|고혈압|변비|기관지 수축|탈모|인슐린 분비를 촉진해 식사를 거르면 저혈당(식은땀·떨림·어지러움)이 생길 수 있어요. 그때는 당분을 바로 섭취하세요.
+니트로글리세린과 함께 복용하면 심한 저혈압 위험으로 금기인 약은?|실데나필(발기부전·폐동맥고혈압약)|세티리진|오메프라졸|아세트아미노펜|비타민C|둘 다 혈관을 확장해 혈압이 크게 떨어져 쇼크가 올 수 있어요.
+ACE 억제제(에날라프릴 등)의 특징적인 부작용은?|마른기침|변비|입냄새|탈모|손떨림|브라디키닌 분해가 억제되어 마른기침이 생길 수 있어요. 심하면 ARB로 바꾸는 경우가 많아요.
+레보티록신(갑상선호르몬제)을 가장 효과적으로 복용하는 방법은?|아침 공복에 물과 함께, 식사 30~60분 전|식사 직후 커피와 함께|취침 직전 우유와 함께|칼슘제·제산제와 동시에|필요할 때만 가끔|위산·칼슘·철분·커피가 흡수를 방해해요. 꾸준히 같은 방식으로 복용해야 호르몬 수치가 안정돼요.
+집에서 약을 보관하는 가장 적절한 방법은?|직사광선과 습기를 피한 서늘하고 건조한 곳|욕실 선반|차 안 대시보드|모든 약을 냉동실에 보관|개봉한 시럽을 몇 달씩 보관|욕실과 차 안은 습기·열로 약이 변질될 수 있어요. 개봉 후 시럽 등은 짧은 기간 안에 폐기하고 유효기간을 확인하세요. 냉동 보관은 별도 지시가 있는 약에만 해당돼요.
+벤조디아제핀(알프라졸람 등)과 술을 함께 마시면?|중추신경 억제가 겹쳐 호흡억제·과도한 진정 위험|약효가 사라진다|혈당이 내려간다|위산이 줄어든다|소화가 빨라진다|둘 다 뇌 활동을 억제해 심하면 호흡곤란·의식저하까지 올 수 있어요. 복용 중에는 음주를 피해야 해요.`.split('\n').map(l=>{const p=l.split('|');return{q:p[0],o:p.slice(1,6),e:p[6]}});
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let qz={};
+const QZ2=`와파린 효과를 모니터링하는 혈액 검사 지표는?|INR(프로트롬빈 시간)|혈당|크레아티닌|TSH|CRP|와파린은 응고 경로를 억제해서 INR 수치로 용량을 조절해요. 통상 목표는 2~3이에요.|혈액이 굳는 시간과 관련된 검사예요.
+비강 스프레이형 비충혈 제거제를 3~5일 넘게 계속 쓰면 생길 수 있는 문제는?|반동성 비염(약효가 끝나면 코가 더 막힘)|청력 향상|혈당 감소|체중 감소|손톱 변색|혈관수축제를 오래 쓰면 약효가 사라질 때 코점막이 더 부어 반동성 비염이 올 수 있어요.|반동이라는 단어를 떠올려 보세요.
+임신 중 태아에 위험해 일반적으로 금기인 약 계열은?|ACE 억제제·ARB(혈압약)|비타민 B군|엽산|철분제|오메가3|ACE 억제제와 ARB는 태아 신장 손상과 기형 위험이 있어 임신 중엔 금기예요.|약 이름이 프릴 또는 사르탄으로 끝나요.
+속효성 기관지확장제(살부타몰)를 과량 사용했을 때 나타나기 쉬운 증상은?|손떨림·두근거림|심한 졸음|탈모|피부가 노랗게 변함|저체온|β2 수용체를 자극해 떨림, 빈맥, 저칼륨혈증이 생길 수 있어요. 증상 조절이 안 되면 진료가 필요해요.|심장과 근육을 흥분시키는 쪽이에요.
+피부에 붙이는 케토프로펜 패치를 사용할 때 특히 주의할 점은?|부착 부위를 햇빛에 노출하지 않기|부착한 채로 사우나 가기|붙인 채 하루 종일 눕기|물에 항상 담그기|하루에 여러 장 겹쳐 붙이기|케토프로펜은 광과민성 피부염이 보고돼 부착 중과 제거 후 일정 기간 햇빛을 피해야 해요.|파스를 붙이고 야외 활동을 할 때 조심해야 하는 이유예요.
+스테로이드(프레드니솔론)를 오래 복용하다 갑자기 끊으면 위험한 이유는?|부신 기능이 억제돼 부신 위기가 올 수 있어서|혈압이 영구적으로 내려가서|위산이 폭증해서|간이 재생되어서|시력이 좋아져서|장기 복용 시 몸이 스스로 코르티솔을 덜 만들어 갑자기 끊으면 위기가 올 수 있어요. 그래서 서서히 줄여요.|우리 몸의 호르몬 공장이 쉬고 있는 상태예요.
+스테로이드 흡입제를 사용한 뒤 하면 좋은 행동은?|입안을 물로 헹구기|바로 누워 자기|뜨거운 음식 먹기|담배 피우기|물을 절대 마시지 않기|입안에 약이 남으면 칸디다증이나 목소리 변화가 생길 수 있어서 사용 후 헹구고 뱉어요.|입안에 약이 남지 않게 하는 행동이에요.
+어린이에게 해열제를 먹일 때 용량을 정하는 가장 안전한 기준은?|체중과 제품 라벨의 용량표|나이만 보고 어른 용량의 절반|열이 높을수록 2배|부모의 기억|형제가 먹던 양|소아 용량은 체중 기준이고 제품 농도도 달라서 반드시 라벨과 약사 확인이 필요해요.|나이보다 정확한 기준이 있어요.
+감기약을 먹는 중에 타이레놀을 또 먹으면 생길 수 있는 문제는?|아세트아미노펜 중복으로 과량 복용|효과가 두 배로 안전하게 증가|위산 감소|혈압 감소|항생제 내성|종합감기약에도 아세트아미노펜이 들어 있는 경우가 많아 성분 중복을 확인해야 해요.|약 라벨의 성분표를 보세요.
+지사제 로페라미드를 사용하면 안 되는 경우는?|혈변이나 고열이 동반된 설사|가벼운 물설사|식후 묽은 변|스트레스로 인한 설사|여행 중 가벼운 설사|감염성 설사에서 장 운동을 억제하면 균과 독소 배출이 늦어질 수 있어요. 혈변이나 고열이 있으면 진료를 받으세요.|열과 피가 보이면 병원으로 가요.
+위산분비억제제(PPI, 오메프라졸)를 가장 효과적으로 복용하는 시점은?|아침 식사 전(공복)|식사 직후|취침 직전|아무 때나 상관없음|커피와 함께|PPI는 식사로 활성화되는 양성자 펌프에 작용해서 식전 복용이 효과적이에요.|식사로 펌프가 켜지기 전에 먹어요.
+항히스타민제(세티리진)의 대표적인 부작용은?|졸음·입마름|서맥|난청|발열|탈모|1세대보다 덜하지만 졸음이 올 수 있어 운전과 기계 조작에 주의해야 해요.|약 상자에 운전 주의 문구가 붙어요.
+혈당이 낮아졌을 때 의식이 있다면 먼저 해야 할 응급 대처는?|주스·사탕·포도당 등 당분 섭취|인슐린 주사|격한 운동|아무것도 안 하고 잠자기|물만 마시기|의식이 있으면 빠른 당(15~20g)을 먹고 15분 뒤 다시 확인해요. 의식이 없으면 119예요.|떨어진 걸 올려야 해요.
+심정지 환자에게 가슴압박을 할 때 권장되는 속도는?|분당 100~120회|분당 40~60회|분당 60~80회|분당 200회 이상|느릴수록 좋음|성인 가슴압박은 분당 100~120회, 깊이 약 5~6cm로 강하고 빠르게 해요.|일정하고 빠른 박자예요.
+화상을 입은 직후 가장 먼저 해야 할 응급처치는?|흐르는 찬물로 10~20분 식히기|얼음을 직접 대기|치약 바르기|된장 바르기|물집 터뜨리기|흐르는 찬물로 열을 식히는 게 기본이에요. 얼음은 조직 손상을, 민간요법은 감염 위험을 높여요.|식히되 너무 차갑지 않게, 그리고 흐르는 물이에요.
+약을 물 대신 우유·주스·커피로 먹지 말라고 하는 가장 알맞은 이유는?|흡수나 약효가 달라질 수 있어서|색이 변해서|맛이 없어서|값이 비싸서|소화가 안 돼서|칼슘, 탄닌, 자몽 같은 성분이 약의 흡수와 대사를 바꿀 수 있어서 기본적으로 약은 물과 먹어요.|약과 음료 성분이 서로 영향을 줘요.
+항응고제(리바록사반)를 복용 중일 때 출혈 위험을 높일 수 있는 일반 진통제는?|이부프로펜 등 NSAID|세티리진|오메프라졸|인공눈물|비타민C|NSAID는 혈소판 기능과 위점막에 영향을 줘 항응고제와 함께 쓰면 출혈 위험이 커져요.|위 출혈도 일으키는 진통제 종류예요.
+약의 반감기가 길다는 것은 무엇을 뜻할까?|혈중 농도가 절반이 되기까지 오래 걸린다|약값이 비싸다|맛이 오래간다|복용 즉시 효과가 난다|부작용이 없다|반감기는 혈중 농도가 절반으로 줄기까지 걸리는 시간이에요. 길면 복용 횟수를 줄일 수 있지만 쌓일 위험도 있어요.|반이 되는 데 걸리는 시간이에요.
+의사의 처방전이 반드시 필요한 약은?|전문의약품|일반의약품|건강기능식품|의약외품|화장품|전문의약품은 처방전이 필요하고, 일반의약품은 약국에서 처방전 없이 살 수 있어요.|이름에 전문이 들어가요.
+의존성 위험이 있어 단기·소량 사용이 원칙인 수면·항불안 약 계열은?|벤조디아제핀·졸피뎀 계열|비타민|칼슘제|철분제|외용 소독제|이 계열은 장기 사용 시 내성과 의존, 금단이 생길 수 있어서 짧게, 필요한 만큼만 쓰도록 해요.|잠을 도와주고 불안을 낮추는 약이에요.`.split('\n').map(l=>{const p=l.split('|');return{q:p[0],o:p.slice(1,6),e:p[6],h:p[7]}});
+const HINT=`아세트아미노펜을 과량|간과 관련된 약이에요. 해독제 이름에 시스테인이 들어가요.\n이부프로펜 같은 NSAID|프로스타글란딘을 만드는 효소를 막아요.\n와파린을 복용 중|녹색 잎채소에 많은 비타민을 떠올려 보세요.\n자몽주스와|자몽이 간 효소(CYP3A4)를 막아요. 고지혈증약을 생각해 보세요.\n항생제를 처방받고|끝까지 먹지 않으면 살아남은 세균이 더 강해져요.\n항생제가 효과를|항생제는 세균에만 효과가 있어요.\n소아·청소년이 수두나|라이증후군이라는 단어를 기억해 보세요.\n아나필락시스|근육주사로 쓰는 응급 아드레날린 계열이에요.\n메트포르민의|약 먹고 배가 불편한 경우가 많아요.\n글리메피리드|혈당을 내리는 약이 너무 잘 들으면 어떻게 될까요?\n니트로글리세린과|발기부전약으로도 알려진 약이에요.\nACE 억제제|목이 간질간질해지는 증상이에요.\n레보티록신|위가 비어 있을 때 흡수가 좋아요.\n집에서 약을|습기와 열은 약의 적이에요.\n벤조디아제핀|둘 다 뇌 활동을 느리게 만들어요.`.split('\n').map(l=>l.split('|'));
+const QZ3=`레보티록신을 먹는 사람이 철분제·칼슘제를 함께 복용할 때 권장되는 방법은?|4시간 이상 간격을 두고 복용|항상 동시에 복용|철분제를 먼저 삼키고 바로 복용|가루로 섞어 복용|간격은 상관없다|철분·칼슘·제산제는 레보티록신 흡수를 줄여요. 보통 4시간 이상 간격을 둬요.|흡수를 방해하는 금속 성분이에요.
+비선택 베타차단제(프로프라놀롤)를 특히 주의해야 하는 환자는?|천식 환자|근시 환자|탈모 환자|위염 환자|비염 환자|β2 수용체를 막아 기관지가 수축할 수 있어 천식 환자는 주의하거나 피해요.|β2 수용체는 기관지에 있어요.
+스피로노락톤을 복용할 때 가장 주의할 전해질 이상은?|고칼륨혈증|저칼륨혈증|고칼슘혈증|저인혈증|고나트륨혈증|칼륨보존 이뇨제라 칼륨이 올라갈 수 있어요. ARB·ACE 억제제와 병용하면 더 주의해야 해요.|이름 그대로 칼륨을 지켜 줘요.
+알렌드로네이트 복용 방법으로 옳은 것은?|아침 공복에 물 한 컵과 함께 복용 후 30분간 눕지 않기|식사 직후 우유와 함께|취침 직전 복용|커피와 함께 복용|복용 후 바로 누워 쉬기|식도 자극을 막으려면 충분한 물과 함께 복용하고 앉거나 서 있어야 해요.|식도를 보호하는 자세를 떠올려 보세요.
+메트로니다졸을 복용 중이거나 끝난 직후 술을 마시면?|구토·홍조·두근거림 등 심한 반응이 올 수 있다|약효가 두 배로 강해진다|아무 영향이 없다|혈압이 영구적으로 내려간다|졸음이 완전히 사라진다|술과 비슷한 반응(디설피람 유사)이 생길 수 있어 치료 중과 끝난 뒤 최소 48~72시간은 금주해요.|치료가 끝나도 이틀 이상 조심해요.
+날록손이 사용되는 응급 상황은?|오피오이드 과량으로 인한 호흡억제|심한 알레르기 쇼크|저혈당|화상|천식 발작|날록손은 μ 수용체를 차단해 오피오이드의 호흡억제를 되돌려요. 효과가 짧아 재투여가 필요할 수 있어요.|오피오이드의 해독제예요.
+개봉 전 인슐린은 어떻게 보관하는 것이 일반적일까?|냉장(2~8℃)하고 얼리지 않기|냉동실|직사광선 아래 창가|뜨거운 차 안|욕실 선반|개봉 전에는 냉장 보관하고 얼리지 않아요. 사용 중인 펜은 제품 안내서의 실온 보관 기간을 따라요.|냉장고, 단 냉동실은 금지예요.
+SGLT2 억제제(엠파글리플로진) 복용 시 특히 주의할 부작용은?|생식기 감염과 탈수|심한 탈모|난청|기관지 수축|피부 황변|소변으로 포도당이 빠져나가 생식기 감염이나 탈수가 생길 수 있어 수분 섭취와 위생에 신경 써요.|포도당이 소변으로 나가는 약이에요.
+헤파린은 일반적으로 어떤 방법으로 투여할까?|주사(정맥 또는 피하)|혀 밑에 녹이기|경구 알약|연고로 도포|점안액|헤파린은 위장관에서 흡수되지 않아 주사로 투여해요. 경구 항응고제인 와파린과 구분하세요.|먹는 약이 아니에요.
+덱스트로메토르판이 든 기침약을 SSRI와 함께 복용할 때 주의할 점은?|세로토닌증후군 위험|위산 감소|골밀도 증가|시력 개선|혈당 하락|세로토닌 작용이 겹쳐 떨림·열·흥분 등 세로토닌증후군이 올 수 있어요.|우울증약과 세로토닌이 겹쳐요.
+철분제를 먹은 뒤 변이 검게 나올 때 가장 알맞은 이해는?|흔한 부작용일 수 있으나 복통·토혈이 있으면 진료|무조건 응급 수술이 필요하다|간이 재생되고 있다는 신호다|약을 두 배로 늘려야 한다|비타민 부족 신호다|철분제는 변을 검게 만들 수 있어요. 다만 복통이나 토혈이 함께 있으면 위장관 출혈일 수 있어 진료가 필요해요.|약 때문일 수 있지만 다른 증상도 함께 봐야 해요.
+독시사이클린을 복용할 때 알맞은 주의사항은?|물을 충분히 마시고 햇빛(자외선)을 피하기|취침 직전 누워서 복용|우유와 함께 복용|술과 함께 복용|햇빛을 일부러 쬐기|식도 자극과 광과민이 있어 물 한 컵과 함께 복용하고 자외선 차단에 신경 써요.|식도와 피부를 모두 보호해야 해요.
+아미오다론을 장기 복용할 때 정기 검사가 필요한 기관은?|갑상선·폐·간|치아|손톱|머리카락|무릎 연골|갑상선, 폐, 간 독성이 있어 정기적인 기능 검사와 영상 검사가 필요해요.|독성이 갈 수 있는 장기가 세 곳이에요.
+프레가발린과 가바펜틴의 대표적인 용도는?|신경병증성 통증|감기 열|위궤양|고혈압|골절 치료|α2δ 결합으로 신경 흥분을 줄여 대상포진 후 신경통, 당뇨 신경병증 통증에 쓰여요.|신경이 아픈 통증이에요.
+쓰고 남은 약이나 유효기간이 지난 약은 어떻게 버려야 할까?|약국·보건소의 폐의약품 수거함에 배출|변기에 흘려보내기|싱크대에 버리기|일반 쓰레기와 함께 버리기|땅에 묻기|약 성분이 하천·토양을 오염시킬 수 있어 약국이나 보건소 등의 폐의약품 수거함에 버려요.|약 성분이 환경에 새지 않게 하는 곳이에요.`.split('\n').map(l=>{const p=l.split('|');return{q:p[0],o:p.slice(1,6),e:p[6],h:p[7]}});
+const ALL=[...QZ.map(x=>({...x,h:(HINT.find(y=>x.q.startsWith(y[0]))||[0,'문제의 핵심 단어를 다시 읽어 보세요.'])[1]})),...QZ2,...QZ3];
+function qstart(n){n=n||10;qz={q:shuf(ALL).slice(0,n).map(x=>({q:x.q,e:x.e,h:x.h,o:shuf(x.o.map((t,i)=>[t,i===0]))})),i:0,s:0,a:null,ht:0,cut:[],u:0};R()}
+function qhint(){qz.ht=1;qz.u=1;R()}
+function qcut(){const o=qz.q[qz.i].o;qz.cut=shuf(o.map((_,k)=>k).filter(k=>!o[k][1])).slice(0,2);qz.u=1;R()}
+function qpick(k){if(qz.a!=null||qz.cut.includes(k))return;qz.a=k;if(qz.q[qz.i].o[k][1])qz.s+=(qz.u?0.5:1);R()}
+function qnext(){qz.i++;qz.a=null;qz.ht=0;qz.cut=[];qz.u=0;if(qz.i>=qz.q.length){const p=Math.round(qz.s/qz.q.length*100);if(p>(S.bp||0)){S.bp=p;save()}}R()}
+P.quiz=function(){const N=ALL.length;if(!qz.q)return`<h1>🧠 약 퀴즈</h1><div class="card hero"><h1 style="margin:0 0 10px">약 상식, 얼마나 알고 있나요?</h1><p style="line-height:1.7">약리학과 일상 속 복약 상식 ${N}문제가 준비돼 있어요. 보기 5개 중 하나를 고르면 정답과 해설이 나오고, 어려우면 💡힌트나 ✂️보기 지우기를 쓸 수 있어요. (힌트를 쓰고 맞히면 0.5점)</p><p>최고 정답률: <b>${S.bp||0}%</b></p><div class="row"><button class="btn g" onclick="qstart(10)">10문제</button><button class="btn g" onclick="qstart(20)">20문제</button><button class="btn g" onclick="qstart(${N})">전체 ${N}문제</button></div></div>`;if(qz.i>=qz.q.length){const n=qz.q.length,p=Math.round(qz.s/n*100);return`<h1>🎉 퀴즈 결과</h1><div class="card hero"><h1 style="font-size:48px;margin:0 0 8px">${qz.s} / ${n}</h1><p>정답률 ${p}% · ${p>=90?'약 박사예요! 🏆':p>=70?'아주 잘했어요 👏':p>=50?'좋아요, 조금만 더!':'복습이 필요해요. 약 정보 페이지를 둘러보세요.'}</p><p>최고 정답률 ${S.bp||0}%</p><div class="row"><button class="btn g" onclick="qstart(${n})">다시 풀기</button><button class="btn g" onclick="qz={};R()">처음으로</button></div></div>`}const x=qz.q[qz.i],a=qz.a;return`<h1>🧠 약 퀴즈</h1><div class="pg"><i style="width:${(qz.i+(a!=null?1:0))/qz.q.length*100}%"></i></div><div class="card"><div class="row" style="justify-content:space-between"><span class="tag">문제 ${qz.i+1} / ${qz.q.length}</span><span class="sub">점수 ${qz.s}</span></div><h2 style="font-size:24px;margin:16px 0 22px;line-height:1.5">${esc(x.q)}</h2>${a==null?`<div class="row" style="margin-bottom:16px"><button class="btn g" onclick="qhint()">💡 힌트 보기</button><button class="btn g" onclick="qcut()" ${qz.cut.length?'disabled':''}>✂️ 보기 2개 지우기</button></div>${qz.ht?`<div class="al info">💡 ${esc(x.h)}</div>`:''}${qz.u?'<p class="sub">힌트를 사용해서 정답이면 0.5점이에요.</p>':''}`:''}${x.o.map((o,k)=>`<button class="qo ${a==null?(qz.cut.includes(k)?'dim':''):o[1]?'ok':k===a?'no':'dim'}" ${a==null&&!qz.cut.includes(k)?'':'disabled'} ${qz.cut.includes(k)?'style="text-decoration:line-through"':''} onclick="qpick(${k})"><b>${k+1}</b>${esc(o[0])}</button>`).join('')}</div>${a!=null?`<div class="card"><h2>${x.o[a][1]?'✅ 정답이에요!':'❌ 아쉬워요. 정답은 '+(x.o.findIndex(o=>o[1])+1)+'번'}</h2><p style="line-height:1.75">${esc(x.e)}</p><button class="btn" onclick="qnext()">${qz.i+1<qz.q.length?'다음 문제 →':'결과 보기'}</button></div>`:''}`};
+const FOODR=`와파린|비타민K가 많은 채소(시금치·케일·브로콜리)는 먹되 섭취량을 일정하게 유지하세요. 음주·크랜베리 주스 과다도 INR을 흔들 수 있어요.
+아세트아미노펜|음주 시 간독성 위험이 커져요. 술을 자주 마신다면 복용 전 약사와 상담하세요.
+이부프로펜,나프록센,디클로페낙,록소프로펜,케토롤락,셀레콕시브,아스피린|음주 시 위장관 출혈 위험이 커져요. 가급적 식후에 복용하세요.
+아토르바스타틴,암로디핀|자몽·자몽주스를 많이 마시면 약 농도가 올라갈 수 있어요.
+로사르탄,발사르탄,에날라프릴|칼륨 보충제·칼륨 함유 저염소금을 임의로 먹으면 고칼륨혈증 위험이 있어요.
+메트포르민|과음은 젖산산증 위험을 키워요. 식사와 함께 복용하세요.
+글리메피리드|술·공복 상태에서는 저혈당 위험이 커져요. 식사를 거르지 마세요.
+레보티록신|커피·두유·칼슘·철분 식품은 흡수를 방해해요. 복용 후 30~60분 뒤 식사하세요.
+시프로플록사신|우유·칼슘 강화 식품과 함께 먹으면 흡수가 줄어요. 2시간 이상 간격을 두세요.
+알프라졸람,졸피뎀,트라마돌,펜타닐,모르핀|음주를 피하세요. 호흡억제·과도한 진정 위험이 있어요.
+설트랄린,에스시탈로프람,세티리진,가바펜틴|음주 시 졸음·어지러움이 심해질 수 있어요.
+니트로글리세린|음주 시 저혈압·어지러움 위험이 커져요.
+프레드니솔론|위장 보호를 위해 식후에 복용하고 음주는 피하세요.
+메트로니다졸|치료 중과 종료 후 최소 48~72시간은 음주를 금지해요(구토·홍조·두근거림).
+알렌드로네이트|아침 공복에 물 한 컵으로 복용하고, 30분간 눕지 말며 커피·음식은 그 후에 드세요.
+독시사이클린|우유·칼슘·철분제와 2시간 이상 간격을 두고, 물 한 컵과 함께 복용해 식도 자극을 줄이세요.
+철분제,산화마그네슘,알마겔,칼슘제|우유·커피·차는 철분 흡수를 줄여요. 갑상선약·퀴놀론 항생제와는 간격을 두세요.
+스피로노락톤|칼륨 보충제·칼륨 많은 식품 과다 섭취를 주의하세요(고칼륨혈증).
+로라제팜,클로나제팜,올란자핀,벤라팍신,부프로피온,티자니딘,에페리손,레보세티리진|음주 시 졸음·어지러움이 심해지거나 부작용이 커질 수 있어요.
+콜히친|자몽주스와 일부 항생제(클래리트로마이신 등)는 콜히친 독성을 키울 수 있어요.
+알로푸리놀,페북소스타트|음주(특히 맥주)와 퓨린이 많은 음식은 요산을 올려요. 물을 충분히 드세요.
+레보플록사신|우유·칼슘·철분·마그네슘제와 2시간 이상 간격을 두세요.
+리세드로네이트|아침 공복에 물 한 컵으로 복용하고 30분간 눕지 마세요.
+플루옥세틴,미르타자핀,쿠에티아핀,아미트립틸린,디아제팜,프레가발린|음주 시 졸음·어지러움이 심해질 수 있어요.`.split('\n').map(l=>l.split('|'));
+D.forEach(d=>{const x=FOODR.find(y=>y[0].split(',').some(k=>d.n.startsWith(k)));d.f=x?x[1]:'특별히 알려진 큰 음식 상호작용은 없지만, 술은 대부분의 약에서 피하는 것이 좋아요.'});
+const _pi=P.interact;P.interact=function(){return _pi()+(selI.length?`<div class="card"><h2>🍽️ 음식·술 주의</h2>${selI.map(n=>{const d=D.find(x=>x.n===n);return d?`<p><b>${esc(n.split('(')[0])}</b><br>${esc(d.f)}</p>`:''}).join('')}</div>`:'')};
+function emp(){const e=S.em||{},m=S.meds.map(x=>esc(x.name.split('(')[0])+' '+esc(x.dose)).join(', ')||'-';return`<div style="border:3px solid #ef4f6b;border-radius:20px;overflow:hidden;background:#fff;color:#25214a"><div style="background:#ef4f6b;color:#fff;padding:14px 20px;font-weight:800;font-size:20px;letter-spacing:.04em">🚑 응급 의료 정보 EMERGENCY</div><div style="padding:18px 22px;line-height:1.9;font-size:17px"><div><b>이름</b> ${esc(e.name||'-')}</div><div><b>혈액형</b> ${esc(e.blood||'-')}</div><div><b>알레르기</b> ${esc(e.allergy||'-')}</div><div><b>지병·수술력</b> ${esc(e.disease||'-')}</div><div><b>복용 중인 약</b> ${m}</div><div><b>보호자</b> ${esc(e.contact||'-')} ${esc(e.phone||'')}</div></div></div>`}
+function emS(k,v){S.em=S.em||{};S.em[k]=v;save();$('#emp').innerHTML=emp()}
+P.emerg=function(){const e=S.em||{},f=(k,l,ph)=>`<label class="fl">${l}<input value="${esc(e[k]||'')}" placeholder="${ph}" oninput="emS('${k}',this.value)"></label>`;return`<h1>🚑 응급 카드</h1><div class="grid"><div class="card noprint"><h2>정보 입력</h2><form onsubmit="return false">${f('name','이름','홍길동')}${f('blood','혈액형','예: A형 Rh+')}${f('allergy','알레르기','예: 페니실린, 아스피린')}${f('disease','지병·수술력','예: 고혈압, 당뇨')}${f('contact','보호자 이름','')}${f('phone','보호자 연락처','010-0000-0000')}</form><p class="sub">정보는 이 브라우저에만 저장돼요. 복용 중인 약은 자동으로 들어가요. 알레르기를 적어 두면 약 등록 시 겹치는 약을 경고해요.</p></div><div><div id="emp">${emp()}</div><p class="noprint"><button class="btn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button></p><p class="sub noprint">인쇄가 안 되면 화면을 캡처해서 잠금화면에 저장하세요.</p></div></div>`};
+P.report=function(){const st={},T0=new Date();let tt=0,tk=0;for(let i=0;i<30;i++){const d=new Date(T0);d.setDate(d.getDate()-i);const ds=ymd(d),L=S.log[ds]||{};slots(ds).forEach(x=>{const o=st[x.m.id]=st[x.m.id]||{m:x.m,t:0,k:0};o.t++;tt++;if(L[x.k]){o.k++;tk++}})}const rows=Object.values(st).map(o=>`<tr style="border-bottom:1px solid var(--bd)"><td>${esc(o.m.name)}</td><td>${esc(o.m.dose)}</td><td>${o.m.times.join(', ')}</td><td>${o.k}/${o.t}</td><td><b>${Math.round(o.k/o.t*100)}%</b></td></tr>`).join(''),e=S.em||{},ia=interactions(S.meds.map(m=>m.name));return`<h1>📄 복약 리포트</h1><div class="card"><h2>Medi 복약 이행 리포트 (최근 30일)</h2><p class="sub">작성일 ${T()} · ${esc(e.name||'이름 미입력')} · 알레르기: ${esc(e.allergy||'-')} · 지병: ${esc(e.disease||'-')}</p>${rows?`<h1 style="font-size:44px;margin:8px 0">${tt?Math.round(tk/tt*100):0}%</h1><p class="sub">전체 복약 이행률 (${tk}/${tt}회)</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left" cellpadding="8"><tr style="border-bottom:2px solid var(--bd)"><th>약</th><th>용량</th><th>시간</th><th>복용/예정</th><th>이행률</th></tr>${rows}</table></div>`:'<p class="sub">등록된 약이 없어요. 설정에서 시연 데이터를 불러와 보세요.</p>'}${ia.length?'<h2 style="margin-top:18px">⚠️ 약물 상호작용 주의</h2>'+alerts(ia):''}<p class="sub">※ 본 리포트는 자가 기록 기반 참고 자료이며 의학적 진단이 아닙니다.</p></div><p class="noprint"><button class="btn" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button></p>`};
+function demoLoad(){const nm=['아세트아미노펜(타이레놀)','암로디핀(노바스크)','메트포르민(글루코파지)','아토르바스타틴(리피토)','오메프라졸(로섹)'],tm=[['08:00','20:00'],['08:00'],['08:00','19:00'],['21:00'],['07:30']],dz=['1회 500mg','5mg','500mg','10mg','20mg'],st=new Date();st.setDate(st.getDate()-20);S.meds=nm.map((n,i)=>({id:1000+i,name:n,dose:dz[i],times:tm[i],stock:[12,30,4,25,20][i],start:ymd(st)}));S.log={};for(let i=1;i<=20;i++){const d=new Date();d.setDate(d.getDate()-i);const k=ymd(d),L=S.log[k]={};slots(k).forEach(x=>{if(Math.random()<.82)L[x.k]=true})}S.em={name:'홍길동',blood:'A형 Rh+',allergy:'페니실린',disease:'고혈압, 제2형 당뇨',contact:'김보호',phone:'010-1234-5678'};save();toast('시연 데이터를 불러왔어요');location.hash='#home';R()}
+const _ps=P.settings;P.settings=function(){return _ps()+`<div class="card"><h2>🎬 시연용 데이터</h2><p class="sub">샘플 약 5개와 최근 20일 복약 기록을 채워 발표 시연에 쓸 수 있어요. 기존 데이터는 덮어써져요.</p><button class="btn g" onclick="demoLoad()">시연 데이터 불러오기</button></div>`};
+{const _a=addMed;addMed=function(e){const n=e.target.n.value,al=((S.em||{}).allergy||'').split(/[,，、\s]+/).filter(Boolean);if(al.some(a=>n.includes(a))||(al.includes('페니실린')&&n.includes('아목시실린'))){e.preventDefault();toast('⚠️ 등록한 알레르기('+al.join(', ')+')와 겹칠 수 있어요. 의사·약사와 상담하세요.');return}_a(e)}}
+function sr(){const q=($('#q').value||'').toLowerCase().trim(),l=D.filter(d=>!q||[d.n,d.c,d.e,d.u,d.m].join(' ').toLowerCase().includes(q));$('#res').innerHTML=l.map(d=>`<div class="card"><details><summary>${ico(d)} ${esc(d.n)} <span class="tag">${esc(d.c)}</span></summary><p><b>작용기전</b><br>${esc(d.m)}</p><p><b>주요 치료효과</b><br>${esc(d.e)}</p><p><b>💊 복용법·용량(성인)</b><br>${esc(d.r)}</p><p class="sub">※ 성인 일반 용량이며 소아·임산부·고령자·간/신장질환자는 달라질 수 있어요. 처방약은 처방대로 복용하세요.</p><p><b>💰 구분·가격(참고)</b><br>${esc(d.p)}</p><p><b>임상적 사용</b><br>${esc(d.u)}</p><p><b>주요 부작용</b><br>${esc(d.s)}</p><p><b>🍽️ 음식·술 주의</b><br>${esc(d.f)}</p><p class="sub">📚 근거: 식약처 의약품안전나라·약학정보원 등 공개 자료를 바탕으로 한 학습용 요약</p></details></div>`).join('')||'<div class="card sub">검색 결과가 없습니다.</div>'}
+function addI(){const v=$('#ia').value;if(D.some(d=>d.n===v)&&!selI.includes(v))selI.push(v);R()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='medi-data.json';a.click()}
+function notif(){if(S.notif){S.notif=false;save();R();return}if(!('Notification' in window)){alert('이 브라우저는 알림을 지원하지 않아요');return}Notification.requestPermission().then(p=>{S.notif=p==='granted';save();R()})}
+setInterval(()=>{if(!S.notif||Notification.permission!=='granted')return;const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),L=S.log[T()]||{};slots(T()).filter(x=>x.t===t&&!L[x.k]).forEach(x=>new Notification('Medi 💊 복약 시간',{body:x.m.name+' '+x.m.dose}))},30000);
+function R(){applyTheme();const h=(location.hash||'#home').slice(1),p=P[h]?h:'home';$('#nav').innerHTML=PAGES.map(([k,v])=>`<a href="#${k}" class="${k===p?'on':''}">${v}</a>`).join('');$('#app').innerHTML=P[p]();if(p==='search')sr();if(p==='pharmacy')lk();window.scrollTo(0,0)}
+addEventListener('hashchange',R);R();
+</script>
+</body>
+</html>
